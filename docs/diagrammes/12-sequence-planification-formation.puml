@@ -1,0 +1,67 @@
+@startuml
+!include style.iuml
+title Diagramme de séquence – Demande et planification d'une formation (RG1 à RG6)
+autonumber
+
+actor "Enseignant" as T
+actor "Administrateur" as A
+participant "Application WPF" as UI
+participant "API REST\n(TrainingRequestsController,\nAdminTrainingController)" as API
+participant "TrainingService" as S
+participant "AvailabilityService" as AV
+participant "Verrou de réservation\n(BookingLock)" as L
+participant "NotificationService" as N
+database "SQL Server" as DB
+
+== Création de la demande par l'enseignant ==
+T -> UI : Saisit titre, date, durée, groupes,\neffectif, équipements, créneaux alternatifs
+UI -> API : POST /api/formations/demandes
+API -> S : CreateAsync
+S -> S : RG4 : date ≥ maintenant + délai minimal (48 h)
+S -> AV : RG2 : une salle peut-elle accueillir l'effectif ?
+S -> DB : RG3 : l'enseignant n'a pas de formation qui chevauche
+alt Une règle n'est pas respectée
+  S --> API : Erreur RG2 / RG3 / RG4 (message explicite)
+else Demande valide
+  S -> DB : Demande « En attente »
+  S -> N : Notifier les administrateurs
+  S --> API : Demande créée
+end
+API --> UI : Résultat
+UI --> T : Confirmation ou erreur
+
+== Traitement par l'administrateur ==
+A -> UI : Ouvre la demande
+UI -> API : GET /api/admin/formations/demandes/{id}/disponibilites
+API -> AV : Salles libres sur le créneau
+AV -> DB : Filtrer : active, capacité ≥ effectif (RG2),\néquipements, pas de séance ni d'indisponibilité (RG1),\nconflits enseignant / groupes (RG3)
+AV --> API : Salles disponibles + conflits
+API --> UI : Liste des salles
+A -> UI : Choisit une salle et clique « Planifier »
+UI -> API : POST /api/admin/formations/demandes/{id}/accepter
+activate API
+API -> S : AcceptAsync(salle, créneau)
+activate S
+S -> DB : Début de transaction sérialisable
+S -> L : Acquérir le verrou (RG6)
+S -> DB : Recharger la demande
+S -> AV : EnsureBookableAsync : revérifier RG1, RG2, RG3
+alt Salle prise entre-temps ou conflit
+  AV --> S : Erreur RG1 / RG2 / RG3
+  S -> DB : Annulation de la transaction
+  S --> API : Erreur (choisir une autre salle)
+else Réservation possible
+  S -> DB : Créer la séance « Planifiée »
+  S -> DB : Demande → « Planifiée », créneaux non retenus → « Remplacé »
+  S -> DB : Journal d'audit
+  S -> N : RG5 : notifier l'enseignant et les étudiants\ndont l'inscription est validée dans les groupes ciblés
+  S -> DB : Valider la transaction
+  S -> L : Libérer le verrou
+  S --> API : Demande planifiée
+end
+deactivate S
+API --> UI : 200 OK ou 422
+deactivate API
+UI --> A : Séance affichée dans le calendrier
+N ->> T : Notification « Formation planifiée »
+@enduml

@@ -1,0 +1,242 @@
+﻿<UserControl x:Class="ITBS.Desktop.Views.Admin.AdminDashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:ctl="clr-namespace:ITBS.Desktop.Controls"
+             xmlns:c="clr-namespace:ITBS.Contracts;assembly=ITBS.Contracts"
+             x:Name="Root">
+    <UserControl.Resources>
+        <!-- Tuile d'indicateur cliquable -->
+        <Style x:Key="KpiButton" TargetType="Button" BasedOn="{StaticResource MaterialDesignFlatButton}">
+            <Setter Property="Height" Value="Auto"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="8"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+            <Setter Property="Foreground" Value="{StaticResource Brush.Text}"/>
+            <Setter Property="md:ButtonAssist.CornerRadius" Value="12"/>
+        </Style>
+    </UserControl.Resources>
+    <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="28,22">
+                <TextBlock Text="Tableau de bord" Style="{StaticResource Text.H1}"/>
+                <TextBlock Style="{StaticResource Text.Muted}" Margin="0,4,0,10">
+                    <Run Text="Période active :"/> <Run Text="{Binding Data.ActivePeriod.Display, Mode=OneWay, TargetNullValue='aucune'}" FontWeight="SemiBold"/>
+                    <Run Text="· délai moyen de traitement :"/> <Run Text="{Binding Data.AverageProcessingDays, Mode=OneWay, StringFormat={}{0:0.#} jour(s)}" FontWeight="SemiBold"/>
+                </TextBlock>
+
+                <!-- Indicateurs : dossiers -->
+                <UniformGrid Columns="5" Margin="-8,0">
+                    <Button Style="{StaticResource KpiButton}" Command="{Binding OpenApplicationsCommand}" CommandParameter="{x:Static c:ApplicationStatus.Soumis}"
+                            AutomationProperties.AutomationId="KpiSubmitted">
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="NOUVEAUX DOSSIERS" Style="{StaticResource Text.Label}"/>
+                                <TextBlock Text="{Binding Data.Submitted}" Style="{StaticResource Text.Kpi}" Foreground="{StaticResource Brush.Info}"/>
+                                <TextBlock Text="soumis, à prendre en charge" Style="{StaticResource Text.Caption}"/>
+                            </StackPanel>
+                        </Border>
+                    </Button>
+                    <Button Style="{StaticResource KpiButton}" Command="{Binding OpenApplicationsCommand}" CommandParameter="{x:Static c:ApplicationStatus.EnVerification}">
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="EN VÉRIFICATION" Style="{StaticResource Text.Label}"/>
+                                <TextBlock Text="{Binding Data.UnderReview}" Style="{StaticResource Text.Kpi}" Foreground="{StaticResource Brush.Accent}"/>
+                                <TextBlock Text="pièces en cours de contrôle" Style="{StaticResource Text.Caption}"/>
+                            </StackPanel>
+                        </Border>
+                    </Button>
+                    <Button Style="{StaticResource KpiButton}" Command="{Binding OpenApplicationsCommand}" CommandParameter="{x:Static c:ApplicationStatus.ComplementDemande}">
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="COMPLÉMENTS DEMANDÉS" Style="{StaticResource Text.Label}"/>
+                                <TextBlock Text="{Binding Data.ComplementRequested}" Style="{StaticResource Text.Kpi}" Foreground="{StaticResource Brush.Warning}"/>
+                                <TextBlock Text="en attente de l'étudiant" Style="{StaticResource Text.Caption}"/>
+                            </StackPanel>
+                        </Border>
+                    </Button>
+                    <Button Style="{StaticResource KpiButton}" Command="{Binding OpenApplicationsCommand}" CommandParameter="{x:Static c:ApplicationStatus.Valide}">
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="INSCRIPTIONS VALIDÉES" Style="{StaticResource Text.Label}"/>
+                                <TextBlock Text="{Binding Data.Approved}" Style="{StaticResource Text.Kpi}" Foreground="{StaticResource Brush.Success}"/>
+                                <TextBlock Text="{Binding ApprovalRate, StringFormat='taux d’acceptation : {0} %'}" Style="{StaticResource Text.Caption}"/>
+                            </StackPanel>
+                        </Border>
+                    </Button>
+                    <Button Style="{StaticResource KpiButton}" Command="{Binding OpenApplicationsCommand}" CommandParameter="{x:Static c:ApplicationStatus.Rejete}">
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Text="DOSSIERS REJETÉS" Style="{StaticResource Text.Label}"/>
+                                <TextBlock Text="{Binding Data.Rejected}" Style="{StaticResource Text.Kpi}" Foreground="{StaticResource Brush.Danger}"/>
+                                <TextBlock Style="{StaticResource Text.Caption}">
+                                    <Run Text="{Binding Data.Drafts, Mode=OneWay}"/><Run Text=" brouillon(s) en cours"/>
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+                    </Button>
+                </UniformGrid>
+
+                <!-- Indicateurs : formations -->
+                <UniformGrid Columns="4" Margin="-8,0">
+                    <Button Style="{StaticResource KpiButton}" Command="{Binding OpenTrainingRequestsCommand}" AutomationProperties.AutomationId="KpiTrainingRequests">
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel Orientation="Horizontal">
+                                <md:PackIcon Kind="ClipboardTextClockOutline" Width="30" Height="30" Foreground="{StaticResource Brush.Warning}" VerticalAlignment="Center"/>
+                                <StackPanel Margin="14,0,0,0">
+                                    <TextBlock Text="{Binding Data.PendingTrainingRequests}" FontSize="22" FontWeight="Bold"/>
+                                    <TextBlock Text="demandes à traiter" Style="{StaticResource Text.Caption}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </Button>
+                    <Button Style="{StaticResource KpiButton}" Command="{Binding OpenSessionsCommand}">
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel Orientation="Horizontal">
+                                <md:PackIcon Kind="CalendarCheckOutline" Width="30" Height="30" Foreground="{StaticResource Brush.Success}" VerticalAlignment="Center"/>
+                                <StackPanel Margin="14,0,0,0">
+                                    <TextBlock Text="{Binding Data.ScheduledSessionsThisWeek}" FontSize="22" FontWeight="Bold"/>
+                                    <TextBlock Text="séances cette semaine" Style="{StaticResource Text.Caption}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </Button>
+                    <Button Style="{StaticResource KpiButton}" Command="{Binding OpenClassroomsCommand}">
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel Orientation="Horizontal">
+                                <md:PackIcon Kind="DoorOpen" Width="30" Height="30" Foreground="{StaticResource Brush.Accent}" VerticalAlignment="Center"/>
+                                <StackPanel Margin="14,0,0,0">
+                                    <TextBlock Text="{Binding Data.ActiveClassrooms}" FontSize="22" FontWeight="Bold"/>
+                                    <TextBlock Text="salles actives" Style="{StaticResource Text.Caption}"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </Button>
+                    <Button Style="{StaticResource KpiButton}" Command="{Binding OpenApplicationsCommand}" CommandParameter="{x:Null}">
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel Orientation="Horizontal">
+                                <md:PackIcon Kind="AccountSchoolOutline" Width="30" Height="30" Foreground="{StaticResource Brush.Navy}" VerticalAlignment="Center"/>
+                                <StackPanel Margin="14,0,0,0">
+                                    <TextBlock FontSize="22" FontWeight="Bold">
+                                        <Run Text="{Binding Data.TotalApplications, Mode=OneWay}"/>
+                                    </TextBlock>
+                                    <TextBlock Style="{StaticResource Text.Caption}">
+                                        <Run Text="dossiers ·"/> <Run Text="{Binding Data.TotalStudents, Mode=OneWay}"/> <Run Text="étudiants"/>
+                                    </TextBlock>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </Button>
+                </UniformGrid>
+
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="18"/><ColumnDefinition/></Grid.ColumnDefinitions>
+
+                    <!-- Dossiers par filière -->
+                    <Border Style="{StaticResource Card}" VerticalAlignment="Top">
+                        <StackPanel>
+                            <TextBlock Text="Dossiers par filière" Style="{StaticResource Text.H3}"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,6,0,12">
+                                <Rectangle Width="12" Height="12" Fill="#C7D6FF" RadiusX="3" RadiusY="3"/>
+                                <TextBlock Text="Total" Style="{StaticResource Text.Caption}" Margin="6,0,16,0"/>
+                                <Rectangle Width="12" Height="12" Fill="{StaticResource Brush.Success}" RadiusX="3" RadiusY="3"/>
+                                <TextBlock Text="Validés" Style="{StaticResource Text.Caption}" Margin="6,0,0,0"/>
+                            </StackPanel>
+                            <TextBlock Text="Aucun dossier pour la période." Style="{StaticResource Text.Muted}"
+                                       Visibility="{Binding ProgramBars.Count, Converter={StaticResource EqualsVis}, ConverterParameter=0}"/>
+                            <ItemsControl ItemsSource="{Binding ProgramBars}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,4" ToolTip="{Binding Tooltip}" Background="Transparent">
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="70"/><ColumnDefinition/><ColumnDefinition Width="40"/></Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Label}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                            <Grid x:Name="Track" Grid.Column="1" Height="18">
+                                                <Border HorizontalAlignment="Left" CornerRadius="4" Background="#C7D6FF">
+                                                    <Border.Width>
+                                                        <MultiBinding Converter="{StaticResource BarLength}">
+                                                            <Binding Path="Value"/>
+                                                            <Binding Path="DataContext.ProgramMax" ElementName="Root"/>
+                                                            <Binding Path="ActualWidth" ElementName="Track"/>
+                                                        </MultiBinding>
+                                                    </Border.Width>
+                                                </Border>
+                                                <Border HorizontalAlignment="Left" CornerRadius="4" Background="{StaticResource Brush.Success}">
+                                                    <Border.Width>
+                                                        <MultiBinding Converter="{StaticResource BarLength}">
+                                                            <Binding Path="Secondary"/>
+                                                            <Binding Path="DataContext.ProgramMax" ElementName="Root"/>
+                                                            <Binding Path="ActualWidth" ElementName="Track"/>
+                                                        </MultiBinding>
+                                                    </Border.Width>
+                                                </Border>
+                                            </Grid>
+                                            <TextBlock Grid.Column="2" Text="{Binding Value}" HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Text.Caption}"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Soumissions sur 14 jours -->
+                    <Border Grid.Column="2" Style="{StaticResource Card}" VerticalAlignment="Top">
+                        <StackPanel>
+                            <TextBlock Text="Soumissions sur 14 jours" Style="{StaticResource Text.H3}"/>
+                            <TextBlock Text="{Binding DailyTotal, StringFormat={}{0} dossier(s) soumis}" Style="{StaticResource Text.Caption}" Margin="0,6,0,12"/>
+                            <ItemsControl ItemsSource="{Binding DailyBars}" Height="170">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="3,0" ToolTip="{Binding Tooltip}" Background="Transparent">
+                                            <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                            <Grid x:Name="Column">
+                                                <Border VerticalAlignment="Bottom" CornerRadius="4,4,0,0" Background="{StaticResource Brush.Accent}">
+                                                    <Border.Height>
+                                                        <MultiBinding Converter="{StaticResource BarLength}">
+                                                            <Binding Path="Value"/>
+                                                            <Binding Path="DataContext.DailyMax" ElementName="Root"/>
+                                                            <Binding Path="ActualHeight" ElementName="Column"/>
+                                                        </MultiBinding>
+                                                    </Border.Height>
+                                                </Border>
+                                            </Grid>
+                                            <TextBlock Grid.Row="1" Text="{Binding Label}" FontSize="9.5" Foreground="{StaticResource Brush.TextMuted}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Activité récente -->
+                <Border Style="{StaticResource Card}" Margin="0,18,0,0">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <TextBlock Text="Activité récente" Style="{StaticResource Text.H3}"/>
+                            <Button Content="Calendrier des formations" Style="{StaticResource Button.Flat}" HorizontalAlignment="Right" Command="{Binding OpenCalendarCommand}" Margin="0,-8,-8,0"/>
+                        </Grid>
+                        <TextBlock Text="Aucune activité récente." Style="{StaticResource Text.Muted}"
+                                   Visibility="{Binding Data.RecentActivity, Converter={StaticResource HasValueToVis}, ConverterParameter=inverse}"/>
+                        <ItemsControl ItemsSource="{Binding Data.RecentActivity}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,5">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="140"/><ColumnDefinition Width="200"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding CreatedAtUtc, Converter={StaticResource UtcToLocal}}" Style="{StaticResource Text.Caption}"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding UserName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Grid.Column="2" TextTrimming="CharacterEllipsis">
+                                            <Run Text="{Binding Action, Mode=OneWay}"/> <Run Text="{Binding Details, Mode=OneWay}" Foreground="{StaticResource Brush.TextMuted}"/>
+                                        </TextBlock>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+        <ctl:PageState/>
+    </Grid>
+</UserControl>

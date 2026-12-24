@@ -1,0 +1,71 @@
+' Style commun aux diagrammes ITBS (charte bleu marine).
+!pragma layout smetana
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam dpi 150
+skinparam roundCorner 10
+skinparam backgroundColor #FFFFFF
+skinparam ArrowColor #1F3A68
+skinparam ArrowFontColor #33415C
+skinparam ArrowFontSize 11
+skinparam TitleFontSize 18
+skinparam TitleFontColor #0B1F44
+skinparam TitleFontStyle bold
+skinparam NoteBackgroundColor #FFF8E1
+skinparam NoteBorderColor #E0B84D
+skinparam NoteFontSize 11
+
+skinparam actor {
+  BorderColor #0B1F44
+  BackgroundColor #DCE6F8
+  FontStyle bold
+}
+skinparam usecase {
+  BackgroundColor #EEF3FC
+  BorderColor #2F5DA8
+  FontColor #0B1F44
+}
+skinparam rectangle {
+  BorderColor #0B1F44
+  BackgroundColor #FFFFFF
+  FontStyle bold
+}
+skinparam package {
+  BorderColor #8FA6CC
+  BackgroundColor #F7F9FD
+  FontColor #0B1F44
+  FontStyle bold
+}
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #2F5DA8
+  HeaderBackgroundColor #DCE6F8
+  FontColor #0B1F44
+  AttributeFontColor #1C2535
+  AttributeFontSize 12
+  StereotypeFontColor #5A6B8C
+}
+skinparam enum {
+  BackgroundColor #F4F1FB
+  BorderColor #6D5BB5
+  HeaderBackgroundColor #E6E0F6
+}
+skinparam sequence {
+  ParticipantBackgroundColor #DCE6F8
+  ParticipantBorderColor #0B1F44
+  ParticipantFontStyle bold
+  ActorBackgroundColor #DCE6F8
+  ActorBorderColor #0B1F44
+  LifeLineBorderColor #8FA6CC
+  LifeLineBackgroundColor #EEF3FC
+  GroupBorderColor #8FA6CC
+  GroupBackgroundColor #F7F9FD
+  GroupHeaderFontColor #0B1F44
+  DividerBackgroundColor #EEF3FC
+  BoxBorderColor #C9D5EC
+}
+skinparam database {
+  BackgroundColor #DCE6F8
+  BorderColor #0B1F44
+}

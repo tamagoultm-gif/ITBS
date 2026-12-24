@@ -1,0 +1,72 @@
+@startuml
+!include style.iuml
+title Diagramme de séquence – Vérification et validation d'un dossier
+autonumber
+
+actor "Administrateur" as A
+participant "Écran de vérification WPF\n(ApplicationReviewViewModel)" as UI
+participant "API REST\n(AdminDossiersController)" as API
+participant "DocumentService /\nAdminApplicationService" as S
+participant "Générateur PDF\n(attestation + QR)" as PDF
+participant "NotificationService" as N
+database "SQL Server" as DB
+actor "Étudiant" as E
+
+A -> UI : Ouvre un dossier « Soumis »
+UI -> API : GET /api/admin/dossiers/{id}
+API -> DB : Charger dossier, pièces, historique
+API --> UI : Dossier complet
+UI --> A : Affiche les informations et la visionneuse de pièces
+
+== Contrôle des pièces ==
+loop pour chaque pièce
+  A -> UI : Consulte la pièce
+  alt Pièce conforme
+    A -> UI : « Accepter »
+    UI -> API : PATCH /api/admin/documents/{id} (Accepte)
+  else Pièce non conforme
+    A -> UI : « Refuser » + motif
+    UI -> API : PATCH /api/admin/documents/{id} (Refuse, motif)
+  end
+  API -> S : ReviewAsync
+  S -> DB : Mettre à jour la pièce (+ journal d'audit)
+  API --> UI : Pièce mise à jour
+end
+
+== Décision ==
+A -> UI : Choisit une décision
+UI -> API : POST /api/admin/dossiers/{id}/decision
+activate API
+API -> S : DecideAsync(action, commentaire, groupe)
+activate S
+alt Validation
+  S -> S : Vérifier que toutes les pièces\nobligatoires sont acceptées
+  alt Pièces non acceptées
+    S --> API : Erreur PIECES_NON_ACCEPTEES
+  else Toutes acceptées
+    S -> DB : Affecter un groupe (capacité disponible)
+    S -> DB : Générer le matricule (séquence annuelle)
+    S -> S : Code d'attestation unique
+    S -> DB : Statut « Validé »
+    S -> N : « Inscription validée » (matricule, groupe)
+  end
+else Demande de complément (commentaire obligatoire)
+  S -> DB : Statut « Complément demandé »
+  S -> N : « Complément demandé » + précisions
+else Rejet (motif d'au moins 10 caractères)
+  S -> DB : Statut « Rejeté »
+  S -> N : « Dossier rejeté » + motif
+end
+S -> DB : Enregistrer la décision + journal d'audit
+N -> DB : Notification + e-mail en file d'attente
+deactivate S
+API --> UI : Dossier mis à jour
+deactivate API
+UI --> A : Affiche le nouveau statut
+
+N ->> E : Notification dans l'application et e-mail
+opt Dossier validé
+  E -> PDF : Télécharger l'attestation d'inscription
+  PDF --> E : PDF avec matricule et QR code de vérification
+end
+@enduml

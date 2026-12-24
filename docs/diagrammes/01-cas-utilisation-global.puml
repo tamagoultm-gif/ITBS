@@ -1,0 +1,56 @@
+@startuml
+!include style.iuml
+title Diagramme de cas d'utilisation global – ITBS
+left to right direction
+
+actor "Étudiant" as ETU
+actor "Enseignant" as ENS
+actor "Administrateur" as ADM
+actor "Super administrateur" as SUP
+SUP -|> ADM
+
+rectangle "Système ITBS – Gestion des Inscriptions et des Formations" {
+  usecase "S'authentifier" as UC_AUTH
+  usecase "Gérer son profil\net ses notifications" as UC_PROFIL
+  usecase "Créer son compte\n(vérification par code)" as UC_COMPTE
+  usecase "Constituer et soumettre\nson dossier d'inscription" as UC_DOSSIER
+  usecase "Suivre son dossier et\ntélécharger l'attestation" as UC_SUIVI
+  usecase "Consulter son calendrier\n(export .ics)" as UC_CAL
+  usecase "Gérer ses demandes\nde formation" as UC_DEMANDE
+  usecase "Vérifier les dossiers\net décider" as UC_VERIF
+  usecase "Planifier les formations\n(salles, créneaux)" as UC_PLANIF
+  usecase "Gérer les salles" as UC_SALLES
+  usecase "Paramétrer filières, niveaux,\ngroupes, périodes, pièces" as UC_PARAM
+  usecase "Consulter le tableau de bord\net exporter les inscrits" as UC_DASH
+  usecase "Gérer les utilisateurs\n(administrateurs, enseignants)" as UC_USERS
+  usecase "Paramètres système" as UC_SYS
+}
+
+ETU --> UC_COMPTE
+ETU --> UC_DOSSIER
+ETU --> UC_SUIVI
+ETU --> UC_CAL
+ETU --> UC_PROFIL
+
+ENS --> UC_DEMANDE
+ENS --> UC_CAL
+ENS --> UC_PROFIL
+
+ADM --> UC_VERIF
+ADM --> UC_PLANIF
+ADM --> UC_SALLES
+ADM --> UC_PARAM
+ADM --> UC_DASH
+ADM --> UC_CAL
+ADM --> UC_PROFIL
+
+SUP --> UC_USERS
+SUP --> UC_SYS
+
+UC_DOSSIER ..> UC_AUTH : <<include>>
+UC_SUIVI ..> UC_AUTH : <<include>>
+UC_DEMANDE ..> UC_AUTH : <<include>>
+UC_VERIF ..> UC_AUTH : <<include>>
+UC_PLANIF ..> UC_AUTH : <<include>>
+UC_USERS ..> UC_AUTH : <<include>>
+@enduml

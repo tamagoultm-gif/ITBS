@@ -1,0 +1,356 @@
+<UserControl x:Class="ITBS.Desktop.Views.Admin.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:ctl="clr-namespace:ITBS.Desktop.Controls"
+             x:Name="Root">
+    <UserControl.Resources>
+        <Style x:Key="EditorCard" TargetType="Border" BasedOn="{StaticResource Card}">
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="Margin" Value="18,0,0,0"/>
+            <Setter Property="Width" Value="360"/>
+        </Style>
+        <Style x:Key="ActiveText" TargetType="TextBlock">
+            <Setter Property="Text" Value="Actif"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="{StaticResource Brush.Success}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsActive}" Value="False">
+                    <Setter Property="Text" Value="Inactif"/>
+                    <Setter Property="Foreground" Value="{StaticResource Brush.TextMuted}"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+    <Grid Margin="28,22">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+        <StackPanel>
+            <TextBlock Text="Paramétrage" Style="{StaticResource Text.H1}"/>
+            <TextBlock Text="Filières, niveaux, groupes, périodes d'inscription, pièces justificatives et paramètres système." Style="{StaticResource Text.Muted}" Margin="0,4,0,12"/>
+        </StackPanel>
+
+        <TabControl Grid.Row="1" SelectedIndex="{Binding SelectedTab}" Style="{StaticResource MaterialDesignFilledTabControl}"
+                    md:ColorZoneAssist.Mode="Custom" md:ColorZoneAssist.Background="{StaticResource Brush.Surface}" md:ColorZoneAssist.Foreground="{StaticResource Brush.Navy}">
+
+            <!-- ============ Filières ============ -->
+            <TabItem Header="Filières" AutomationProperties.AutomationId="TabPrograms">
+                <Grid Margin="0,16,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="1.2*"/></Grid.RowDefinitions>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <Button Content="Nouvelle filière" Style="{StaticResource Button.Primary}" Command="{Binding NewProgramCommand}"/>
+                            <Button Content="Modifier" Style="{StaticResource Button.Outline}" Margin="8,0,0,0" Command="{Binding EditProgramCommand}" IsEnabled="{Binding HasProgram}"/>
+                        </StackPanel>
+                        <Border Grid.Row="1" Style="{StaticResource Card}" Padding="0">
+                            <DataGrid Style="{StaticResource Grid.Main}" ItemsSource="{Binding Programs}" SelectedItem="{Binding SelectedProgram}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="90"/>
+                                    <DataGridTextColumn Header="Libellé" Binding="{Binding Name}" Width="3*"/>
+                                    <DataGridTextColumn Header="Département" Binding="{Binding Department}" Width="1.5*"/>
+                                    <DataGridTextColumn Header="Niveaux" Binding="{Binding LevelsDisplay}" Width="1.2*"/>
+                                    <DataGridTemplateColumn Header="État" Width="80">
+                                        <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource ActiveText}"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+                        <Grid Grid.Row="2" Margin="0,16,0,8">
+                            <TextBlock Style="{StaticResource Text.H3}" VerticalAlignment="Center">
+                                <Run Text="Pièces exigées –"/> <Run Text="{Binding SelectedProgram.Code, Mode=OneWay}"/>
+                            </TextBlock>
+                            <Button Content="Enregistrer les pièces exigées" Style="{StaticResource Button.Primary}" HorizontalAlignment="Right" Command="{Binding SaveRequirementsCommand}"
+                                    IsEnabled="{Binding HasProgram}" AutomationProperties.AutomationId="SaveRequirementsButton"/>
+                        </Grid>
+                        <Border Grid.Row="3" Style="{StaticResource Card}" Padding="0">
+                            <DataGrid Style="{StaticResource Grid.Main}" ItemsSource="{Binding Requirements}" IsReadOnly="False" CanUserAddRows="False">
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Header="Exigée" Width="80">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate><CheckBox IsChecked="{Binding IsRequired, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center"/></DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="Pièce" Binding="{Binding Type.Name}" Width="2*" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="Formats" Binding="{Binding Type.AcceptedFormats}" Width="1*" IsReadOnly="True"/>
+                                    <DataGridTemplateColumn Header="Obligatoire" Width="100">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate><CheckBox IsChecked="{Binding IsMandatory, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsRequired}" HorizontalAlignment="Center"/></DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="S'applique à" Width="1.5*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <ComboBox ItemsSource="{Binding DataContext.AppliesToOptions, ElementName=Root}" DisplayMemberPath="Label" SelectedValuePath="Value"
+                                                          SelectedValue="{Binding AppliesTo, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsRequired}"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+                    </Grid>
+                    <Border Grid.Column="1" Style="{StaticResource EditorCard}" Visibility="{Binding ProgramEditor, Converter={StaticResource HasValueToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="Filière" Style="{StaticResource Text.H3}" Margin="0,0,0,12"/>
+                            <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Code *" Text="{Binding ProgramEditor.Code}" CharacterCasing="Upper"/>
+                            <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Libellé *" Text="{Binding ProgramEditor.Name}"/>
+                            <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Département" Text="{Binding ProgramEditor.Department}"/>
+                            <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Description" Text="{Binding ProgramEditor.Description}" TextWrapping="Wrap" AcceptsReturn="True"/>
+                            <TextBlock Text="NIVEAUX PROPOSÉS *" Style="{StaticResource Text.Label}" Margin="0,0,0,6"/>
+                            <ItemsControl ItemsSource="{Binding ProgramLevelChoices}" Margin="0,0,0,10">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate><CheckBox Content="{Binding Item.Display}" IsChecked="{Binding IsSelected}" Margin="0,2"/></DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <CheckBox Content="Filière active" IsChecked="{Binding ProgramEditor.IsActive}" Margin="0,0,0,14"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Enregistrer" Style="{StaticResource Button.Primary}" Command="{Binding SaveProgramCommand}"/>
+                                <Button Content="Annuler" Style="{StaticResource Button.Flat}" Margin="8,0,0,0" Command="{Binding CloseProgramEditorCommand}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- ============ Niveaux ============ -->
+            <TabItem Header="Niveaux" AutomationProperties.AutomationId="TabLevels">
+                <Grid Margin="0,16,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Top" Content="Nouveau niveau" Style="{StaticResource Button.Primary}" HorizontalAlignment="Left" Margin="0,0,0,10" Command="{Binding NewLevelCommand}"/>
+                        <Border Style="{StaticResource Card}" Padding="0">
+                            <DataGrid Style="{StaticResource Grid.Main}" ItemsSource="{Binding Levels}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Ordre" Binding="{Binding Order}" Width="70"/>
+                                    <DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="90"/>
+                                    <DataGridTextColumn Header="Libellé" Binding="{Binding Name}" Width="*"/>
+                                    <DataGridTemplateColumn Header="État" Width="80">
+                                        <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource ActiveText}"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Width="Auto">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button Content="Modifier" Style="{StaticResource Button.Flat}" Height="30" Command="{Binding DataContext.EditLevelCommand, ElementName=Root}" CommandParameter="{Binding}"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+                    </DockPanel>
+                    <Border Grid.Column="1" Style="{StaticResource EditorCard}" Visibility="{Binding LevelEditor, Converter={StaticResource HasValueToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="Niveau" Style="{StaticResource Text.H3}" Margin="0,0,0,12"/>
+                            <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Code * (ex. L1)" Text="{Binding LevelEditor.Code}" CharacterCasing="Upper"/>
+                            <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Libellé *" Text="{Binding LevelEditor.Name}"/>
+                            <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Ordre d'affichage" Text="{Binding LevelEditor.Order}"/>
+                            <CheckBox Content="Niveau actif" IsChecked="{Binding LevelEditor.IsActive}" Margin="0,0,0,14"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Enregistrer" Style="{StaticResource Button.Primary}" Command="{Binding SaveLevelCommand}"/>
+                                <Button Content="Annuler" Style="{StaticResource Button.Flat}" Margin="8,0,0,0" Command="{Binding CloseLevelEditorCommand}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- ============ Groupes ============ -->
+            <TabItem Header="Groupes" AutomationProperties.AutomationId="TabGroups">
+                <Grid Margin="0,16,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Top" Content="Nouveau groupe" Style="{StaticResource Button.Primary}" HorizontalAlignment="Left" Margin="0,0,0,10" Command="{Binding NewGroupCommand}"/>
+                        <Border Style="{StaticResource Card}" Padding="0">
+                            <DataGrid Style="{StaticResource Grid.Main}" ItemsSource="{Binding Groups}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Groupe" Binding="{Binding Name}" Width="1.4*"/>
+                                    <DataGridTextColumn Header="Filière" Binding="{Binding ProgramCode}" Width="*"/>
+                                    <DataGridTextColumn Header="Niveau" Binding="{Binding LevelCode}" Width="*"/>
+                                    <DataGridTextColumn Header="Année" Binding="{Binding AcademicYear}" Width="*"/>
+                                    <DataGridTemplateColumn Header="Effectif" Width="*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate><TextBlock VerticalAlignment="Center"><Run Text="{Binding StudentCount, Mode=OneWay}"/> / <Run Text="{Binding Capacity, Mode=OneWay}"/></TextBlock></DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Header="État" Width="80">
+                                        <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource ActiveText}"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Width="Auto">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button Content="Modifier" Style="{StaticResource Button.Flat}" Height="30" Command="{Binding DataContext.EditGroupCommand, ElementName=Root}" CommandParameter="{Binding}"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+                    </DockPanel>
+                    <Border Grid.Column="1" Style="{StaticResource EditorCard}" Visibility="{Binding GroupEditor, Converter={StaticResource HasValueToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="Groupe" Style="{StaticResource Text.H3}" Margin="0,0,0,12"/>
+                            <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Nom * (ex. GLSI-L2-A)" Text="{Binding GroupEditor.Name}"/>
+                            <ComboBox Style="{StaticResource Field.Combo}" md:HintAssist.Hint="Filière *" ItemsSource="{Binding Programs}" DisplayMemberPath="Display"
+                                      SelectedValuePath="Id" SelectedValue="{Binding GroupEditor.ProgramId}" SelectionChanged="OnGroupProgramChanged"/>
+                            <ComboBox Style="{StaticResource Field.Combo}" md:HintAssist.Hint="Niveau *" ItemsSource="{Binding GroupLevelOptions}" DisplayMemberPath="Display"
+                                      SelectedValuePath="Id" SelectedValue="{Binding GroupEditor.LevelId}"/>
+                            <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Année universitaire * (ex. 2026-2027)" Text="{Binding GroupEditor.AcademicYear}"/>
+                            <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Capacité" Text="{Binding GroupEditor.Capacity}"/>
+                            <CheckBox Content="Groupe actif" IsChecked="{Binding GroupEditor.IsActive}" Margin="0,0,0,14"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Enregistrer" Style="{StaticResource Button.Primary}" Command="{Binding SaveGroupCommand}"/>
+                                <Button Content="Annuler" Style="{StaticResource Button.Flat}" Margin="8,0,0,0" Command="{Binding CloseGroupEditorCommand}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- ============ Périodes ============ -->
+            <TabItem Header="Périodes d'inscription" AutomationProperties.AutomationId="TabPeriods">
+                <Grid Margin="0,16,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Top" Content="Nouvelle période" Style="{StaticResource Button.Primary}" HorizontalAlignment="Left" Margin="0,0,0,10" Command="{Binding NewPeriodCommand}"/>
+                        <Border Style="{StaticResource Card}" Padding="0">
+                            <DataGrid Style="{StaticResource Grid.Main}" ItemsSource="{Binding Periods}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Période" Binding="{Binding Name}" Width="2*"/>
+                                    <DataGridTextColumn Header="Année" Binding="{Binding AcademicYear}" Width="*"/>
+                                    <DataGridTextColumn Header="Ouverture" Binding="{Binding OpensAt, StringFormat=dd/MM/yyyy}" Width="*"/>
+                                    <DataGridTextColumn Header="Clôture" Binding="{Binding ClosesAt, StringFormat=dd/MM/yyyy}" Width="*"/>
+                                    <DataGridTextColumn Header="Dossiers" Binding="{Binding ApplicationCount}" Width="80"/>
+                                    <DataGridTemplateColumn Header="État" Width="1.2*">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <TextBlock VerticalAlignment="Center">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Text" Value="Inactive"/>
+                                                            <Setter Property="Foreground" Value="{StaticResource Brush.TextMuted}"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                                                    <Setter Property="Text" Value="Active (fermée)"/>
+                                                                    <Setter Property="Foreground" Value="{StaticResource Brush.Warning}"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding IsOpen}" Value="True">
+                                                                    <Setter Property="Text" Value="Ouverte"/>
+                                                                    <Setter Property="Foreground" Value="{StaticResource Brush.Success}"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Width="Auto">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button Content="Modifier" Style="{StaticResource Button.Flat}" Height="30" Command="{Binding DataContext.EditPeriodCommand, ElementName=Root}" CommandParameter="{Binding}"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+                    </DockPanel>
+                    <Border Grid.Column="1" Style="{StaticResource EditorCard}" Visibility="{Binding PeriodEditor, Converter={StaticResource HasValueToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="Période d'inscription" Style="{StaticResource Text.H3}" Margin="0,0,0,12"/>
+                            <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Nom *" Text="{Binding PeriodEditor.Name}"/>
+                            <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Année universitaire *" Text="{Binding PeriodEditor.AcademicYear}"/>
+                            <DatePicker Style="{StaticResource Field.Date}" md:HintAssist.Hint="Ouverture *" SelectedDate="{Binding PeriodEditor.OpensAt}"/>
+                            <DatePicker Style="{StaticResource Field.Date}" md:HintAssist.Hint="Clôture *" SelectedDate="{Binding PeriodEditor.ClosesAt}"/>
+                            <CheckBox Content="Période active (une seule à la fois)" IsChecked="{Binding PeriodEditor.IsActive}" Margin="0,0,0,14"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Enregistrer" Style="{StaticResource Button.Primary}" Command="{Binding SavePeriodCommand}"/>
+                                <Button Content="Annuler" Style="{StaticResource Button.Flat}" Margin="8,0,0,0" Command="{Binding ClosePeriodEditorCommand}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- ============ Types de pièces ============ -->
+            <TabItem Header="Types de pièces" AutomationProperties.AutomationId="TabDocumentTypes">
+                <Grid Margin="0,16,0,0">
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Top" Content="Nouveau type de pièce" Style="{StaticResource Button.Primary}" HorizontalAlignment="Left" Margin="0,0,0,10" Command="{Binding NewDocumentTypeCommand}"/>
+                        <Border Style="{StaticResource Card}" Padding="0">
+                            <DataGrid Style="{StaticResource Grid.Main}" ItemsSource="{Binding DocumentTypes}">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Code" Binding="{Binding Code}" Width="1.2*"/>
+                                    <DataGridTextColumn Header="Libellé" Binding="{Binding Name}" Width="2.4*"/>
+                                    <DataGridTextColumn Header="Formats" Binding="{Binding AcceptedFormats}" Width="*"/>
+                                    <DataGridTextColumn Header="Max (Mo)" Binding="{Binding MaxSizeMb}" Width="80"/>
+                                    <DataGridTemplateColumn Header="État" Width="80">
+                                        <DataGridTemplateColumn.CellTemplate><DataTemplate><TextBlock Style="{StaticResource ActiveText}"/></DataTemplate></DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTemplateColumn Width="Auto">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button Content="Modifier" Style="{StaticResource Button.Flat}" Height="30" Command="{Binding DataContext.EditDocumentTypeCommand, ElementName=Root}" CommandParameter="{Binding}"/>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+                    </DockPanel>
+                    <Border Grid.Column="1" Style="{StaticResource EditorCard}" Visibility="{Binding DocumentTypeEditor, Converter={StaticResource HasValueToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="Type de pièce" Style="{StaticResource Text.H3}" Margin="0,0,0,12"/>
+                            <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Code *" Text="{Binding DocumentTypeEditor.Code}" CharacterCasing="Upper"/>
+                            <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Libellé *" Text="{Binding DocumentTypeEditor.Name}"/>
+                            <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Consignes pour l'étudiant" Text="{Binding DocumentTypeEditor.Description}" TextWrapping="Wrap" AcceptsReturn="True"/>
+                            <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Formats acceptés * (pdf,jpg,png)" Text="{Binding DocumentTypeEditor.AcceptedFormats}" CharacterCasing="Lower"/>
+                            <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Taille maximale (Mo)" Text="{Binding DocumentTypeEditor.MaxSizeMb}"/>
+                            <CheckBox Content="Type actif" IsChecked="{Binding DocumentTypeEditor.IsActive}" Margin="0,0,0,14"/>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Enregistrer" Style="{StaticResource Button.Primary}" Command="{Binding SaveDocumentTypeCommand}"/>
+                                <Button Content="Annuler" Style="{StaticResource Button.Flat}" Margin="8,0,0,0" Command="{Binding CloseDocumentTypeEditorCommand}"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- ============ Système ============ -->
+            <TabItem Header="Système" AutomationProperties.AutomationId="TabSystem">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <Border Style="{StaticResource Card}" Margin="0,16,0,0" MaxWidth="760" HorizontalAlignment="Left">
+                        <StackPanel>
+                            <Border Style="{StaticResource Banner.Info}" Margin="0,0,0,14" Visibility="{Binding IsSuperAdmin, Converter={StaticResource BoolToVis}, ConverterParameter=inverse}">
+                                <TextBlock Text="Lecture seule : seul le super-administrateur peut modifier les paramètres système." Foreground="{StaticResource Brush.Info}" TextWrapping="Wrap"/>
+                            </Border>
+                            <StackPanel IsEnabled="{Binding IsSuperAdmin}">
+                                <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Nom de l'établissement" Text="{Binding SystemSettings.InstitutionName}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Délai minimum avant une formation (heures) – RG4" Text="{Binding SystemSettings.MinimumLeadHours}"/>
+                                        <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Début des séances (heure)" Text="{Binding SystemSettings.SessionStartHour}"/>
+                                        <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Fin des séances (heure)" Text="{Binding SystemSettings.SessionEndHour}"/>
+                                        <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Préfixe des numéros d'inscription" Text="{Binding SystemSettings.RegistrationNumberPrefix}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Taille maximale d'un fichier (Mo)" Text="{Binding SystemSettings.MaxUploadSizeMb}"/>
+                                        <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Largeur minimale des images (px)" Text="{Binding SystemSettings.MinImageWidth}"/>
+                                        <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Hauteur minimale des images (px)" Text="{Binding SystemSettings.MinImageHeight}"/>
+                                        <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Seuil de netteté (variance du laplacien)" Text="{Binding SystemSettings.BlurThreshold}"/>
+                                        <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Seuil de luminosité (0-255)" Text="{Binding SystemSettings.DarknessThreshold}"/>
+                                    </StackPanel>
+                                </Grid>
+                                <Button Content="Enregistrer les paramètres" Style="{StaticResource Button.Primary}" HorizontalAlignment="Left" Command="{Binding SaveSystemCommand}"
+                                        AutomationProperties.AutomationId="SaveSystemButton"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+        <ctl:PageState Grid.RowSpan="2"/>
+    </Grid>
+</UserControl>

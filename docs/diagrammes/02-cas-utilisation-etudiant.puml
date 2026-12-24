@@ -1,0 +1,54 @@
+@startuml
+!include style.iuml
+title Cas d'utilisation détaillés – Étudiant
+left to right direction
+
+actor "Étudiant" as ETU
+
+rectangle "Espace étudiant" {
+  usecase "Créer son compte" as C1
+  usecase "Vérifier le compte\n(code à 6 chiffres)" as C2
+  usecase "S'authentifier\n(CIN ou e-mail)" as AUTH
+  usecase "Réinitialiser\nle mot de passe" as C3
+
+  usecase "Constituer son dossier\n(assistant en 6 étapes)" as D1
+  usecase "Choisir la formation\n(filière, niveau, type)" as D2
+  usecase "Saisir identité, coordonnées\net parcours académique" as D3
+  usecase "Ajouter les pièces\njustificatives" as D4
+  usecase "Importer un fichier" as D4a
+  usecase "Photographier\n(webcam)" as D4b
+  usecase "Numériser\n(scanner WIA)" as D4c
+  usecase "Enregistrer le brouillon" as D5
+  usecase "Soumettre le dossier\n(période ouverte, pièces fournies)" as D6
+
+  usecase "Suivre l'état du dossier\net son historique" as S1
+  usecase "Remplacer une pièce refusée\net resoumettre" as S2
+  usecase "Télécharger l'attestation\n(PDF + QR code, dossier validé)" as S3
+  usecase "Consulter son calendrier\nde formations" as S4
+  usecase "Exporter le calendrier (.ics)" as S5
+  usecase "Consulter ses notifications" as S6
+}
+
+ETU --> C1
+ETU --> AUTH
+ETU --> D1
+ETU --> S1
+ETU --> S3
+ETU --> S4
+ETU --> S6
+
+C1 ..> C2 : <<include>>
+C3 ..> AUTH : <<extend>>
+D1 ..> AUTH : <<include>>
+D1 ..> D2 : <<include>>
+D1 ..> D3 : <<include>>
+D1 ..> D4 : <<include>>
+D5 ..> D1 : <<extend>>
+D6 ..> D1 : <<extend>>
+D4a --|> D4
+D4b --|> D4
+D4c --|> D4
+S2 ..> S1 : <<extend>>
+S5 ..> S4 : <<extend>>
+
+@enduml

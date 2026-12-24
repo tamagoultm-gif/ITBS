@@ -1,0 +1,36 @@
+@startuml
+!include style.iuml
+title Cas d'utilisation – Paramétrage et administration du système
+left to right direction
+
+actor "Administrateur" as ADM
+actor "Super administrateur" as SUP
+SUP -|> ADM
+
+rectangle "Paramétrage" {
+  usecase "S'authentifier" as AUTH
+  usecase "Gérer les filières" as P1
+  usecase "Gérer les niveaux" as P2
+  usecase "Gérer les groupes" as P3
+  usecase "Gérer les périodes d'inscription" as P4
+  usecase "Gérer les types de pièces" as P5
+  usecase "Définir les pièces exigées\npar filière" as P6
+  usecase "Gérer les comptes\nadministrateurs et enseignants" as U1
+  usecase "Activer / désactiver un compte" as U2
+  usecase "Modifier les paramètres système\n(délai RG4, horaires d'ouverture)" as S1
+}
+
+ADM --> P1
+ADM --> P2
+ADM --> P3
+ADM --> P4
+ADM --> P5
+ADM --> P6
+SUP --> U1
+SUP --> S1
+
+P1 ..> AUTH : <<include>>
+U1 ..> AUTH : <<include>>
+S1 ..> AUTH : <<include>>
+U2 ..> U1 : <<extend>>
+@enduml

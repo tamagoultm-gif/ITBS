@@ -1,0 +1,169 @@
+@startuml
+!include style.iuml
+title Diagramme de classes – Utilisateurs et inscriptions
+hide empty methods
+skinparam linetype ortho
+
+class User {
+  - Id : int
+  - Email : string
+  - Phone : string
+  - PasswordHash : string
+  - Role : UserRole
+  - IsActive : bool
+  - IsVerified : bool
+  - FailedLoginCount : int
+  - LockoutUntilUtc : DateTime
+  + IsStaff() : bool
+}
+class Student {
+  - Id : int
+  - Cin : string
+  - FirstName : string
+  - LastName : string
+  - BirthDate : DateTime
+  - Gender : Gender
+  - Address : string
+  - Governorate : string
+  - RegistrationNumber : string
+  + FullName() : string
+}
+class Administrator {
+  - Id : int
+  - FirstName : string
+  - LastName : string
+  - Position : string
+}
+class OtpCode {
+  - Id : int
+  - Purpose : OtpPurpose
+  - Channel : OtpChannel
+  - CodeHash : string
+  - ExpiresAtUtc : DateTime
+  - Attempts : int
+}
+
+class RegistrationApplication {
+  - Id : int
+  - Type : ApplicationType
+  - Status : ApplicationStatus
+  - BacSection : string
+  - BacYear : int
+  - BacAverage : decimal
+  - CurrentStep : int
+  - DeclarationAccepted : bool
+  - SubmittedAtUtc : DateTime
+  - DecisionAtUtc : DateTime
+  - RegistrationNumber : string
+  - CertificateCode : string
+}
+class PreviousDiploma {
+  - Id : int
+  - Title : string
+  - Institution : string
+  - Year : int
+  - Mention : string
+}
+class ApplicationDocument {
+  - Id : int
+  - StorageKey : string
+  - OriginalFileName : string
+  - SizeBytes : long
+  - Sha256 : string
+  - Status : DocumentStatus
+  - RejectionReason : string
+  - Version : int
+  - IsCurrent : bool
+}
+class ApplicationDecision {
+  - Id : int
+  - Action : DecisionAction
+  - Comment : string
+  - CreatedAtUtc : DateTime
+}
+class DocumentType {
+  - Id : int
+  - Code : string
+  - Name : string
+  - AcceptedFormats : string
+  - MaxSizeMb : int
+}
+class ProgramDocumentRequirement {
+  - IsMandatory : bool
+  - AppliesTo : ApplicationType
+}
+class AcademicProgram {
+  - Id : int
+  - Code : string
+  - Name : string
+  - Department : string
+  - IsActive : bool
+}
+class AcademicLevel {
+  - Id : int
+  - Code : string
+  - Name : string
+  - Order : int
+}
+class AcademicGroup {
+  - Id : int
+  - Name : string
+  - AcademicYear : string
+  - Capacity : int
+}
+class RegistrationPeriod {
+  - Id : int
+  - AcademicYear : string
+  - Name : string
+  - OpensAt : DateTime
+  - ClosesAt : DateTime
+  + IsOpenAt(date) : bool
+}
+
+enum ApplicationStatus {
+  Brouillon
+  Soumis
+  EnVerification
+  ComplementDemande
+  Valide
+  Rejete
+}
+enum DocumentStatus {
+  Manquante
+  Envoye
+  Accepte
+  Refuse
+}
+enum UserRole {
+  Student
+  Teacher
+  Admin
+  SuperAdmin
+}
+
+User "1" -- "0..1" Student
+User "1" -- "0..1" Administrator
+User "1" *-- "0..*" OtpCode
+
+Student "1" -- "0..*" RegistrationApplication : dépose >
+RegistrationPeriod "1" -- "0..*" RegistrationApplication
+AcademicProgram "0..1" -- "0..*" RegistrationApplication : filière
+AcademicLevel "0..1" -- "0..*" RegistrationApplication : niveau
+AcademicGroup "0..1" -- "0..*" RegistrationApplication : affectation
+
+RegistrationApplication "1" *-- "0..*" PreviousDiploma
+RegistrationApplication "1" *-- "0..*" ApplicationDocument
+RegistrationApplication "1" *-- "0..*" ApplicationDecision
+ApplicationDocument "0..*" -- "1" DocumentType
+ApplicationDecision "0..*" -- "1" User : administrateur
+
+AcademicProgram "1" *-- "0..*" ProgramDocumentRequirement
+ProgramDocumentRequirement "0..*" -- "1" DocumentType
+AcademicProgram "1" -- "0..*" AcademicGroup
+AcademicGroup "0..*" -- "1" AcademicLevel
+AcademicProgram "0..*" -- "0..*" AcademicLevel : propose >
+
+RegistrationApplication ..> ApplicationStatus
+ApplicationDocument ..> DocumentStatus
+User ..> UserRole
+@enduml

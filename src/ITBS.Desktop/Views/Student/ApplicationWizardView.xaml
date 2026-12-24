@@ -1,0 +1,410 @@
+<UserControl x:Class="ITBS.Desktop.Views.Student.ApplicationWizardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:ctl="clr-namespace:ITBS.Desktop.Controls"
+             x:Name="Root">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- En-tête + étapes -->
+        <StackPanel Margin="28,22,28,0">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding Title}" Style="{StaticResource Text.H1}"/>
+                <ContentControl Content="{Binding App.Status}" ContentTemplate="{StaticResource StatusChip}" Margin="14,4,0,0"
+                                Visibility="{Binding HasApplication, Converter={StaticResource BoolToVis}}"/>
+            </StackPanel>
+            <TextBlock Style="{StaticResource Text.Muted}" Margin="0,4,0,0">
+                <Run Text="Période :"/> <Run Text="{Binding Period.Display, Mode=OneWay, TargetNullValue='aucune période active'}" FontWeight="SemiBold"/>
+                <Run Text="– clôture le"/> <Run Text="{Binding Period.ClosesAt, Mode=OneWay, StringFormat=dd/MM/yyyy}"/>
+            </TextBlock>
+
+            <ItemsControl ItemsSource="{Binding Steps}" Margin="0,18,0,0" Visibility="{Binding HasApplication, Converter={StaticResource BoolToVis}}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button x:Name="StepButton" Command="{Binding DataContext.GoToStepCommand, ElementName=Root}" CommandParameter="{Binding}"
+                                Style="{StaticResource MaterialDesignFlatButton}" Height="Auto" Padding="6" HorizontalContentAlignment="Stretch"
+                                AutomationProperties.AutomationId="{Binding Number, StringFormat=WizardStep{0}}">
+                            <StackPanel>
+                                <Border x:Name="Bar" Height="4" CornerRadius="2" Background="{StaticResource Brush.Border}"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                    <md:PackIcon x:Name="Ico" Kind="{Binding Icon}" Foreground="{StaticResource Brush.TextMuted}" Width="18" Height="18"/>
+                                    <TextBlock x:Name="Lbl" Margin="6,0,0,0" Foreground="{StaticResource Brush.TextMuted}" FontSize="13">
+                                        <Run Text="{Binding Number, Mode=OneWay}"/><Run Text=". "/><Run Text="{Binding Title, Mode=OneWay}"/>
+                                    </TextBlock>
+                                </StackPanel>
+                            </StackPanel>
+                        </Button>
+                        <DataTemplate.Triggers>
+                            <DataTrigger Value="True">
+                                <DataTrigger.Binding>
+                                    <MultiBinding Converter="{StaticResource StepCompare}" ConverterParameter="done">
+                                        <Binding Path="Number"/>
+                                        <Binding Path="DataContext.Step" ElementName="Root"/>
+                                    </MultiBinding>
+                                </DataTrigger.Binding>
+                                <Setter TargetName="Bar" Property="Background" Value="#93B2FF"/>
+                                <Setter TargetName="Ico" Property="Foreground" Value="{StaticResource Brush.Navy}"/>
+                                <Setter TargetName="Lbl" Property="Foreground" Value="{StaticResource Brush.Navy}"/>
+                            </DataTrigger>
+                            <DataTrigger Value="True">
+                                <DataTrigger.Binding>
+                                    <MultiBinding Converter="{StaticResource StepCompare}" ConverterParameter="current">
+                                        <Binding Path="Number"/>
+                                        <Binding Path="DataContext.Step" ElementName="Root"/>
+                                    </MultiBinding>
+                                </DataTrigger.Binding>
+                                <Setter TargetName="Bar" Property="Background" Value="{StaticResource Brush.Accent}"/>
+                                <Setter TargetName="Ico" Property="Foreground" Value="{StaticResource Brush.Accent}"/>
+                                <Setter TargetName="Lbl" Property="Foreground" Value="{StaticResource Brush.Accent}"/>
+                                <Setter TargetName="Lbl" Property="FontWeight" Value="SemiBold"/>
+                            </DataTrigger>
+                        </DataTemplate.Triggers>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <Border Style="{StaticResource Banner.Info}" Margin="0,14,0,0" Visibility="{Binding IsReadOnly, Converter={StaticResource BoolToVis}}">
+                <StackPanel Orientation="Horizontal">
+                    <md:PackIcon Kind="LockOutline" Foreground="{StaticResource Brush.Info}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding ReadOnlyMessage}" Foreground="{StaticResource Brush.Info}" Margin="10,0,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource Banner.Warning}" Margin="0,14,0,0"
+                    Visibility="{Binding App.Status, Converter={StaticResource EqualsVis}, ConverterParameter=ComplementDemande}">
+                <StackPanel Orientation="Horizontal">
+                    <md:PackIcon Kind="AlertOutline" Foreground="{StaticResource Brush.Warning}" VerticalAlignment="Center"/>
+                    <TextBlock Foreground="{StaticResource Brush.Warning}" Margin="10,0,0,0" TextWrapping="Wrap"
+                               Text="La scolarité a demandé un complément : remplacez les pièces refusées (étape 5) puis renvoyez votre dossier."/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,14,0,0">
+            <Grid Margin="28,0,28,20" MaxWidth="1100" HorizontalAlignment="Stretch">
+
+                <!-- Création du dossier -->
+                <Border Style="{StaticResource Card}" Padding="28" Visibility="{Binding NeedsCreation, Converter={StaticResource BoolToVis}}" MaxWidth="640" HorizontalAlignment="Left">
+                    <StackPanel>
+                        <TextBlock Text="Commencer mon dossier" Style="{StaticResource Text.H2}"/>
+                        <TextBlock Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,6,0,18"
+                                   Text="Choisissez le type d'inscription, votre filière et votre niveau. Vos informations personnelles déjà connues seront reprises automatiquement."/>
+                        <Border Style="{StaticResource Banner.Warning}" Margin="0,0,0,16" Visibility="{Binding PeriodOpen, Converter={StaticResource BoolToVis}, ConverterParameter=inverse}">
+                            <TextBlock Foreground="{StaticResource Brush.Warning}" TextWrapping="Wrap"
+                                       Text="Aucune période d'inscription n'est ouverte actuellement : la création d'un dossier sera refusée tant que la scolarité n'a pas ouvert une période."/>
+                        </Border>
+                        <ComboBox Style="{StaticResource Field.Combo}" md:HintAssist.Hint="Type d'inscription" ItemsSource="{Binding TypeOptions}"
+                                  DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Type}" AutomationProperties.AutomationId="CreateType"/>
+                        <ComboBox Style="{StaticResource Field.Combo}" md:HintAssist.Hint="Filière" ItemsSource="{Binding Programs}"
+                                  DisplayMemberPath="Display" SelectedItem="{Binding Program}" AutomationProperties.AutomationId="CreateProgram"/>
+                        <ComboBox Style="{StaticResource Field.Combo}" md:HintAssist.Hint="Niveau" ItemsSource="{Binding Levels}"
+                                  DisplayMemberPath="Display" SelectedItem="{Binding Level}" AutomationProperties.AutomationId="CreateLevel"/>
+                        <Button Content="Créer mon dossier" Style="{StaticResource Button.Accent}" HorizontalAlignment="Left" Command="{Binding CreateCommand}"
+                                AutomationProperties.AutomationId="CreateApplicationButton"/>
+                    </StackPanel>
+                </Border>
+
+                <Grid Visibility="{Binding HasApplication, Converter={StaticResource BoolToVis}}">
+
+                    <!-- Étape 1 : Formation -->
+                    <Border Style="{StaticResource Card}" Visibility="{Binding Step, Converter={StaticResource EqualsVis}, ConverterParameter=1}">
+                        <StackPanel IsEnabled="{Binding CanEdit}" MaxWidth="620" HorizontalAlignment="Left">
+                            <TextBlock Text="Formation souhaitée" Style="{StaticResource Text.H2}" Margin="0,0,0,16"/>
+                            <ComboBox Style="{StaticResource Field.Combo}" md:HintAssist.Hint="Type d'inscription" ItemsSource="{Binding TypeOptions}"
+                                      DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Type}"/>
+                            <ComboBox Style="{StaticResource Field.Combo}" md:HintAssist.Hint="Filière" ItemsSource="{Binding Programs}"
+                                      DisplayMemberPath="Display" SelectedItem="{Binding Program}" AutomationProperties.AutomationId="WizardProgram"/>
+                            <ComboBox Style="{StaticResource Field.Combo}" md:HintAssist.Hint="Niveau" ItemsSource="{Binding Levels}"
+                                      DisplayMemberPath="Display" SelectedItem="{Binding Level}" AutomationProperties.AutomationId="WizardLevel"/>
+                            <TextBlock Text="{Binding Program.Description}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap"/>
+                            <TextBlock Style="{StaticResource Text.Caption}" Margin="0,10,0,0" TextWrapping="Wrap"
+                                       Text="Remarque : changer de filière ou de niveau met à jour la liste des pièces justificatives demandées."/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Étape 2 : Identité -->
+                    <Border Style="{StaticResource Card}" Visibility="{Binding Step, Converter={StaticResource EqualsVis}, ConverterParameter=2}">
+                        <StackPanel IsEnabled="{Binding CanEdit}">
+                            <TextBlock Text="Informations d'identité" Style="{StaticResource Text.H2}" Margin="0,0,0,16"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Numéro CIN" Text="{Binding Personal.Cin, Mode=OneWay}" IsReadOnly="True"
+                                             md:HintAssist.HelperText="Le CIN ne peut pas être modifié."/>
+                                    <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Prénom *" Text="{Binding Personal.FirstName}" AutomationProperties.AutomationId="WizardFirstName"/>
+                                    <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Nom *" Text="{Binding Personal.LastName}" AutomationProperties.AutomationId="WizardLastName"/>
+                                    <ComboBox Style="{StaticResource Field.Combo}" md:HintAssist.Hint="Sexe *" ItemsSource="{Binding GenderOptions}"
+                                              DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Personal.Gender}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <DatePicker Style="{StaticResource Field.Date}" md:HintAssist.Hint="Date de naissance *" SelectedDate="{Binding Personal.BirthDate}"
+                                                AutomationProperties.AutomationId="WizardBirthDate"/>
+                                    <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Lieu de naissance *" Text="{Binding Personal.BirthPlace}"/>
+                                    <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Nationalité" Text="{Binding Personal.Nationality}"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Étape 3 : Coordonnées -->
+                    <Border Style="{StaticResource Card}" Visibility="{Binding Step, Converter={StaticResource EqualsVis}, ConverterParameter=3}">
+                        <StackPanel IsEnabled="{Binding CanEdit}">
+                            <TextBlock Text="Coordonnées" Style="{StaticResource Text.H2}" Margin="0,0,0,16"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="E-mail de contact *" Text="{Binding Personal.Email}"/>
+                                    <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Téléphone *" Text="{Binding Personal.Phone}"
+                                             md:HintAssist.HelperText="Format : +216 XX XXX XXX ou 8 chiffres"/>
+                                    <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Adresse *" Text="{Binding Personal.Address}"/>
+                                    <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Ville *" Text="{Binding Personal.City}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Gouvernorat" Text="{Binding Personal.Governorate}"/>
+                                    <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Code postal" Text="{Binding Personal.PostalCode}"/>
+                                    <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Personne à prévenir en cas d'urgence" Text="{Binding Personal.EmergencyContactName}"/>
+                                    <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Téléphone de cette personne" Text="{Binding Personal.EmergencyContactPhone}"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Étape 4 : Parcours -->
+                    <Border Style="{StaticResource Card}" Visibility="{Binding Step, Converter={StaticResource EqualsVis}, ConverterParameter=4}">
+                        <StackPanel IsEnabled="{Binding CanEdit}">
+                            <TextBlock Text="Parcours académique" Style="{StaticResource Text.H2}" Margin="0,0,0,16"/>
+                            <TextBlock Text="BACCALAURÉAT" Style="{StaticResource Text.Label}" Margin="0,0,0,10"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Section *" Text="{Binding Academic.BacSection}" AutomationProperties.AutomationId="WizardBacSection"/>
+                                    <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Lycée" Text="{Binding Academic.BacInstitution}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Année *" Text="{Binding Academic.BacYear, TargetNullValue=''}"/>
+                                    <ComboBox Style="{StaticResource Field.Combo}" md:HintAssist.Hint="Mention" ItemsSource="{Binding Mentions}" SelectedItem="{Binding Academic.BacMention}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="4">
+                                    <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Moyenne (sur 20) *" Text="{Binding Academic.BacAverage, TargetNullValue=''}"
+                                             md:HintAssist.HelperText="Exemple : 12,45"/>
+                                </StackPanel>
+                            </Grid>
+                            <TextBlock Text="DERNIER ÉTABLISSEMENT" Style="{StaticResource Text.Label}" Margin="0,8,0,10"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Établissement" Text="{Binding Academic.LastInstitution}"/>
+                                <TextBox Grid.Column="2" Style="{StaticResource Field}" md:HintAssist.Hint="Dernier niveau validé" Text="{Binding Academic.LastLevelCompleted}"/>
+                            </Grid>
+                            <Grid Margin="0,8,0,10">
+                                <TextBlock Text="DIPLÔMES OBTENUS" Style="{StaticResource Text.Label}" VerticalAlignment="Center"/>
+                                <Button Style="{StaticResource Button.Flat}" HorizontalAlignment="Right" Command="{Binding AddDiplomaCommand}">
+                                    <StackPanel Orientation="Horizontal"><md:PackIcon Kind="Plus"/><TextBlock Text="Ajouter un diplôme" Margin="6,0,0,0"/></StackPanel>
+                                </Button>
+                            </Grid>
+                            <TextBlock Text="Aucun diplôme renseigné (facultatif pour une première inscription)." Style="{StaticResource Text.Muted}"
+                                       Visibility="{Binding Diplomas.Count, Converter={StaticResource EqualsVis}, ConverterParameter=0}"/>
+                            <ItemsControl ItemsSource="{Binding Diplomas}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,0,0,4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="2*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="12"/>
+                                                <ColumnDefinition Width="90"/><ColumnDefinition Width="12"/><ColumnDefinition/><ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Intitulé" Text="{Binding Title}"/>
+                                            <TextBox Grid.Column="2" Style="{StaticResource Field}" md:HintAssist.Hint="Établissement" Text="{Binding Institution}"/>
+                                            <TextBox Grid.Column="4" Style="{StaticResource Field}" md:HintAssist.Hint="Année" Text="{Binding Year}"/>
+                                            <TextBox Grid.Column="6" Style="{StaticResource Field}" md:HintAssist.Hint="Mention" Text="{Binding Mention}"/>
+                                            <Button Grid.Column="7" Style="{StaticResource Button.Icon}" ToolTip="Retirer ce diplôme" Margin="6,0,0,14"
+                                                    Command="{Binding DataContext.RemoveDiplomaCommand, ElementName=Root}" CommandParameter="{Binding}">
+                                                <md:PackIcon Kind="DeleteOutline" Foreground="{StaticResource Brush.Danger}"/>
+                                            </Button>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Étape 5 : Pièces justificatives -->
+                    <StackPanel Visibility="{Binding Step, Converter={StaticResource EqualsVis}, ConverterParameter=5}">
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="Pièces justificatives" Style="{StaticResource Text.H2}"/>
+                                <TextBlock Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                           Text="Pour chaque pièce, importez un fichier, scannez le document ou photographiez-le avec la webcam. Les images sont contrôlées (netteté, luminosité, résolution) et peuvent être recadrées avant l'envoi."/>
+                            </StackPanel>
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding App.Documents}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource Card}" Margin="0,0,0,10" Padding="18,14">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                            <Border Width="42" Height="42" CornerRadius="10" Background="{Binding Status, Converter={StaticResource StatusBrush}, ConverterParameter=bg}" VerticalAlignment="Top">
+                                                <md:PackIcon Kind="FileDocumentOutline" Width="22" Height="22" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                             Foreground="{Binding Status, Converter={StaticResource StatusBrush}, ConverterParameter=fg}"/>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Margin="14,0,12,0">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Value}"/>
+                                                    <TextBlock Text=" *" Foreground="{StaticResource Brush.Danger}" FontWeight="Bold" Visibility="{Binding IsMandatory, Converter={StaticResource BoolToVis}}"/>
+                                                    <ContentControl Content="{Binding Status}" ContentTemplate="{StaticResource StatusChip}" Margin="10,0,0,0"/>
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding Description}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,2,0,0"
+                                                           Visibility="{Binding Description, Converter={StaticResource HasValueToVis}}"/>
+                                                <TextBlock Style="{StaticResource Text.Caption}" Margin="0,2,0,0">
+                                                    <Run Text="Formats :"/> <Run Text="{Binding AcceptedFormats, Mode=OneWay}"/> <Run Text="· max"/> <Run Text="{Binding MaxSizeMb, Mode=OneWay}"/><Run Text=" Mo"/>
+                                                </TextBlock>
+                                                <TextBlock Style="{StaticResource Text.Caption}" Margin="0,2,0,0" Visibility="{Binding DocumentId, Converter={StaticResource HasValueToVis}}">
+                                                    <Run Text="Fichier :"/> <Run Text="{Binding FileName, Mode=OneWay}" FontWeight="SemiBold"/>
+                                                    <Run Text="·"/> <Run Text="{Binding SizeBytes, Mode=OneWay, Converter={StaticResource FileSize}}"/>
+                                                    <Run Text="· envoyé le"/> <Run Text="{Binding UploadedAtUtc, Mode=OneWay, Converter={StaticResource UtcToLocal}}"/>
+                                                    <Run Text="· version"/> <Run Text="{Binding Version, Mode=OneWay}"/>
+                                                </TextBlock>
+                                                <Border Style="{StaticResource Banner.Danger}" Margin="0,8,0,0" Padding="10,6" Visibility="{Binding RejectionReason, Converter={StaticResource HasValueToVis}}">
+                                                    <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Brush.Danger}">
+                                                        <Run Text="Motif du refus :" FontWeight="SemiBold"/> <Run Text="{Binding RejectionReason, Mode=OneWay}"/>
+                                                    </TextBlock>
+                                                </Border>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Style="{StaticResource Button.Flat}" ToolTip="Aperçu" Command="{Binding DataContext.PreviewDocumentCommand, ElementName=Root}" CommandParameter="{Binding}"
+                                                        Visibility="{Binding DocumentId, Converter={StaticResource HasValueToVis}}">
+                                                    <StackPanel Orientation="Horizontal"><md:PackIcon Kind="EyeOutline"/><TextBlock Text="Aperçu" Margin="6,0,0,0"/></StackPanel>
+                                                </Button>
+                                                <Button ToolTip="Retirer la pièce" Command="{Binding DataContext.DeleteDocumentCommand, ElementName=Root}" CommandParameter="{Binding}">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource Button.Icon}">
+                                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                                            <Style.Triggers>
+                                                                <MultiDataTrigger>
+                                                                    <MultiDataTrigger.Conditions>
+                                                                        <Condition Binding="{Binding DataContext.CanDeleteDocuments, ElementName=Root}" Value="True"/>
+                                                                        <Condition Binding="{Binding Status}" Value="Envoye"/>
+                                                                    </MultiDataTrigger.Conditions>
+                                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                                </MultiDataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                    <md:PackIcon Kind="DeleteOutline" Foreground="{StaticResource Brush.Danger}"/>
+                                                </Button>
+                                                <Button Command="{Binding DataContext.AddDocumentCommand, ElementName=Root}" CommandParameter="{Binding}" Margin="6,0,0,0"
+                                                        AutomationProperties.AutomationId="{Binding Code, StringFormat=AddDocument_{0}}">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource Button.Primary}">
+                                                            <Setter Property="Content" Value="Ajouter"/>
+                                                            <Setter Property="Visibility" Value="{Binding DataContext.CanUpload, ElementName=Root, Converter={StaticResource BoolToVis}}"/>
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding Status}" Value="Envoye"><Setter Property="Content" Value="Remplacer"/></DataTrigger>
+                                                                <DataTrigger Binding="{Binding Status}" Value="Refuse">
+                                                                    <Setter Property="Content" Value="Remplacer"/>
+                                                                    <Setter Property="Background" Value="{StaticResource Brush.Danger}"/>
+                                                                    <Setter Property="BorderBrush" Value="{StaticResource Brush.Danger}"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger Binding="{Binding Status}" Value="Accepte"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- Étape 6 : Récapitulatif et soumission -->
+                    <StackPanel Visibility="{Binding Step, Converter={StaticResource EqualsVis}, ConverterParameter=6}">
+                        <Border Style="{StaticResource Card}" Margin="0,0,0,14">
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="24"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Récapitulatif" Style="{StaticResource Text.H2}" Margin="0,0,0,14"/>
+                                    <TextBlock Text="FORMATION" Style="{StaticResource Text.Label}"/>
+                                    <TextBlock Style="{StaticResource Text.Value}" Margin="0,2,0,10">
+                                        <Run Text="{Binding App.TypeLabel, Mode=OneWay}"/> · <Run Text="{Binding App.ProgramName, Mode=OneWay}"/> · <Run Text="{Binding App.LevelName, Mode=OneWay}"/>
+                                    </TextBlock>
+                                    <TextBlock Text="IDENTITÉ" Style="{StaticResource Text.Label}"/>
+                                    <TextBlock Style="{StaticResource Text.Value}" Margin="0,2,0,10">
+                                        <Run Text="{Binding App.Personal.FirstName, Mode=OneWay}"/> <Run Text="{Binding App.Personal.LastName, Mode=OneWay}"/> · CIN <Run Text="{Binding App.Personal.Cin, Mode=OneWay}"/>
+                                        · né(e) le <Run Text="{Binding App.Personal.BirthDate, Mode=OneWay, StringFormat=dd/MM/yyyy, TargetNullValue='—'}"/>
+                                    </TextBlock>
+                                    <TextBlock Text="COORDONNÉES" Style="{StaticResource Text.Label}"/>
+                                    <TextBlock Style="{StaticResource Text.Value}" Margin="0,2,0,10" TextWrapping="Wrap">
+                                        <Run Text="{Binding App.Personal.Email, Mode=OneWay}"/> · <Run Text="{Binding App.Personal.Phone, Mode=OneWay}"/>
+                                        · <Run Text="{Binding App.Personal.Address, Mode=OneWay}"/>, <Run Text="{Binding App.Personal.City, Mode=OneWay}"/>
+                                    </TextBlock>
+                                    <TextBlock Text="BACCALAURÉAT" Style="{StaticResource Text.Label}"/>
+                                    <TextBlock Style="{StaticResource Text.Value}" Margin="0,2,0,10">
+                                        <Run Text="{Binding App.Academic.BacSection, Mode=OneWay}"/> · <Run Text="{Binding App.Academic.BacYear, Mode=OneWay}"/>
+                                        · moyenne <Run Text="{Binding App.Academic.BacAverage, Mode=OneWay}"/>
+                                    </TextBlock>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="AVANCEMENT" Style="{StaticResource Text.Label}" Margin="0,44,0,6"/>
+                                    <ProgressBar Value="{Binding App.Progress, Mode=OneWay}" Height="8" md:TransitionAssist.DisableTransitions="True"/>
+                                    <TextBlock Text="{Binding App.Progress, StringFormat={}{0} % complété}" Style="{StaticResource Text.Caption}" Margin="0,4,0,14"/>
+                                    <Border Style="{StaticResource Banner.Warning}" Visibility="{Binding App.MissingFields, Converter={StaticResource HasValueToVis}}">
+                                        <StackPanel>
+                                            <TextBlock Text="Éléments encore manquants :" FontWeight="SemiBold" Foreground="{StaticResource Brush.Warning}"/>
+                                            <ItemsControl ItemsSource="{Binding App.MissingFields}" Margin="0,4,0,0">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate><TextBlock Text="{Binding StringFormat=• {0}}" Foreground="{StaticResource Brush.Warning}"/></DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource Banner.Success}" Visibility="{Binding App.CanSubmit, Converter={StaticResource BoolToVis}}">
+                                        <TextBlock Text="Votre dossier est complet et peut être envoyé." Foreground="{StaticResource Brush.Success}" FontWeight="SemiBold"/>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                        <Border Style="{StaticResource Card}" Visibility="{Binding CanEdit, Converter={StaticResource BoolToVis}}">
+                            <StackPanel>
+                                <CheckBox IsChecked="{Binding Declaration}" AutomationProperties.AutomationId="DeclarationCheck">
+                                    <TextBlock TextWrapping="Wrap" Text="Je certifie sur l'honneur l'exactitude des informations fournies et l'authenticité des pièces jointes. Je reconnais que toute fausse déclaration entraîne l'annulation de mon inscription."/>
+                                </CheckBox>
+                                <Button Style="{StaticResource Button.Success}" HorizontalAlignment="Left" Margin="0,16,0,0" Command="{Binding SubmitCommand}"
+                                        IsEnabled="{Binding App.CanSubmit}" AutomationProperties.AutomationId="SubmitApplicationButton">
+                                    <StackPanel Orientation="Horizontal"><md:PackIcon Kind="SendOutline"/><TextBlock Text="Envoyer mon dossier" Margin="8,0,0,0"/></StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- Barre d'actions -->
+        <Border Grid.Row="2" Background="{StaticResource Brush.Surface}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="0,1,0,0" Padding="28,12"
+                Visibility="{Binding HasApplication, Converter={StaticResource BoolToVis}}">
+            <Grid>
+                <Button Style="{StaticResource Button.Outline}" HorizontalAlignment="Left" Command="{Binding PreviousCommand}"
+                        IsEnabled="{Binding IsFirstStep, Converter={StaticResource Not}}" AutomationProperties.AutomationId="WizardPrevious">
+                    <StackPanel Orientation="Horizontal"><md:PackIcon Kind="ChevronLeft"/><TextBlock Text="Précédent" Margin="4,0,0,0"/></StackPanel>
+                </Button>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <ProgressBar Style="{StaticResource MaterialDesignCircularProgressBar}" IsIndeterminate="True" Width="20" Height="20" Margin="0,0,12,0"
+                                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}"/>
+                    <Button Content="Enregistrer le brouillon" Style="{StaticResource Button.Flat}" Command="{Binding SaveDraftCommand}" Margin="0,0,8,0"
+                            Visibility="{Binding CanEdit, Converter={StaticResource BoolToVis}}" AutomationProperties.AutomationId="SaveDraftButton"/>
+                    <Button Style="{StaticResource Button.Primary}" Command="{Binding NextCommand}"
+                            Visibility="{Binding IsLastStep, Converter={StaticResource BoolToVis}, ConverterParameter=inverse}" AutomationProperties.AutomationId="WizardNext">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="Suivant"/><md:PackIcon Kind="ChevronRight" Margin="4,0,0,0"/></StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <ctl:PageState Grid.RowSpan="3"/>
+    </Grid>
+</UserControl>

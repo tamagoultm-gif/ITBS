@@ -1,0 +1,61 @@
+@startuml
+!include style.iuml
+title Diagramme de séquence – Constitution et soumission du dossier d'inscription
+autonumber
+
+actor "Étudiant" as E
+participant "Assistant WPF\n(ApplicationWizardViewModel)" as UI
+participant "API REST\n(DossiersController)" as API
+participant "ApplicationService /\nDocumentService" as S
+participant "Stockage chiffré\n(AES)" as FS
+participant "NotificationService" as N
+database "SQL Server" as DB
+
+== Étapes 1 à 4 : formation, identité, coordonnées, parcours ==
+E -> UI : Remplit le formulaire
+UI -> API : POST /api/dossiers puis PUT /api/dossiers/{id}
+API -> S : Enregistrer le brouillon
+S -> DB : Sauvegarder (statut « Brouillon »)
+API --> UI : Dossier à jour
+UI --> E : « Brouillon enregistré »
+
+== Étape 5 : pièces justificatives ==
+loop pour chaque pièce exigée par la filière
+  E -> UI : Importe un fichier, prend une photo (webcam)\nou numérise (scanner)
+  UI -> UI : Contrôle du format et de la taille
+  UI -> API : POST /api/dossiers/{id}/documents
+  API -> S : UploadAsync(fichier)
+  S -> S : Vérifier type, taille, empreinte SHA-256
+  S -> FS : Écrire le fichier chiffré
+  S -> DB : Créer ApplicationDocument (statut « Envoyé »)
+  API --> UI : Pièce ajoutée
+end
+
+== Étape 6 : récapitulatif et envoi ==
+E -> UI : Coche l'engagement et clique « Soumettre »
+UI -> E : Demande de confirmation
+E -> UI : Confirme
+UI -> API : POST /api/dossiers/{id}/soumettre
+activate API
+API -> S : SubmitAsync(engagement = vrai)
+activate S
+S -> DB : Charger le dossier, la période et les pièces exigées
+alt Période d'inscription close
+  S --> API : Erreur PERIODE_CLOSE
+else Formulaire incomplet
+  S --> API : Erreur FORMULAIRE_INCOMPLET (champs manquants)
+else Pièce obligatoire manquante ou refusée
+  S --> API : Erreur PIECES_MANQUANTES (liste des pièces)
+else Dossier complet
+  S -> S : Transition Brouillon → Soumis
+  S -> DB : Statut « Soumis », date de soumission
+  S -> N : Notifier l'étudiant « Dossier reçu »
+  S -> N : Notifier les administrateurs « Nouveau dossier soumis »
+  N -> DB : Notifications + e-mails en file d'attente
+  S --> API : Dossier soumis
+end
+deactivate S
+API --> UI : 200 OK ou 422 (message)
+deactivate API
+UI --> E : Confirmation ou message d'erreur
+@enduml

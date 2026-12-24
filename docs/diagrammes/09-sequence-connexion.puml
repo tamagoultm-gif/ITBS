@@ -1,0 +1,55 @@
+@startuml
+!include style.iuml
+title Diagramme de séquence – Authentification
+autonumber
+
+actor "Utilisateur" as U
+participant "Application WPF\n(AuthViewModel)" as UI
+participant "API REST\n(AuthController)" as API
+participant "AuthService" as S
+participant "BCryptPasswordHasher" as H
+participant "JwtTokenService" as J
+database "SQL Server" as DB
+
+U -> UI : Saisit identifiant (CIN ou e-mail)\net mot de passe
+UI -> UI : Vérifie que les champs sont remplis
+UI -> API : POST /api/auth/login
+activate API
+API -> S : LoginAsync(identifiant, mot de passe)
+activate S
+S -> DB : Rechercher l'utilisateur
+DB --> S : User
+
+alt Utilisateur introuvable
+  S --> API : Erreur « Identifiant ou mot de passe incorrect »
+else Compte verrouillé (LockoutUntilUtc > maintenant)
+  S --> API : Erreur « Compte temporairement verrouillé »
+else Utilisateur trouvé
+  S -> H : Verify(mot de passe, PasswordHash)
+  H --> S : résultat
+  alt Mot de passe incorrect
+    S -> S : FailedLoginCount++\n(verrouillage après N échecs)
+    S -> DB : Enregistrer (+ journal d'audit)
+    S --> API : Erreur « Identifiant ou mot de passe incorrect »
+  else Compte désactivé ou non vérifié
+    S --> API : Erreur métier (COMPTE_DESACTIVE / COMPTE_NON_VERIFIE)
+  else Mot de passe correct
+    S -> S : Réinitialiser les échecs,\nLastLoginAtUtc = maintenant
+    S -> DB : Enregistrer + journal d'audit « Connexion »
+    S -> J : Générer le jeton JWT (rôle, identifiant)
+    J --> S : jeton + expiration
+    S --> API : AuthResponse (jeton, rôle, nom)
+  end
+end
+deactivate S
+API --> UI : 200 OK ou 422 (message en français)
+deactivate API
+
+alt Connexion réussie
+  UI -> UI : Conserver le jeton en session
+  UI -> UI : Ouvrir l'espace selon le rôle\n(Étudiant, Enseignant, Administrateur)
+  UI --> U : Tableau de bord
+else Échec
+  UI --> U : Affiche le message d'erreur
+end
+@enduml

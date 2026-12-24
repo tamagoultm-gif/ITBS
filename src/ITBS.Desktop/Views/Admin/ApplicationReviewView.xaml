@@ -1,0 +1,210 @@
+﻿<UserControl x:Class="ITBS.Desktop.Views.Admin.ApplicationReviewView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:ctl="clr-namespace:ITBS.Desktop.Controls"
+             x:Name="Root">
+    <Grid Margin="22,18">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+
+        <!-- En-tête : identité et statut -->
+        <Border Style="{StaticResource Card}" Padding="18,14">
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Text.H2}">
+                            <Run Text="{Binding App.Personal.FirstName, Mode=OneWay}"/> <Run Text="{Binding App.Personal.LastName, Mode=OneWay}"/>
+                        </TextBlock>
+                        <ContentControl Content="{Binding App.Status}" ContentTemplate="{StaticResource StatusChip}" Margin="12,0,0,0" AutomationProperties.AutomationId="ReviewStatus"/>
+                    </StackPanel>
+                    <WrapPanel Margin="0,6,0,0">
+                        <TextBlock Style="{StaticResource Text.Caption}" Margin="0,0,18,0"><Run Text="CIN"/> <Run Text="{Binding App.Personal.Cin, Mode=OneWay}" FontWeight="SemiBold"/></TextBlock>
+                        <TextBlock Style="{StaticResource Text.Caption}" Margin="0,0,18,0">
+                            <Run Text="{Binding App.TypeLabel, Mode=OneWay}" FontWeight="SemiBold"/> · <Run Text="{Binding App.ProgramCode, Mode=OneWay}"/> <Run Text="{Binding App.LevelCode, Mode=OneWay}"/>
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Text.Caption}" Margin="0,0,18,0">
+                            <Run Text="Né(e) le"/> <Run Text="{Binding App.Personal.BirthDate, Mode=OneWay, StringFormat=dd/MM/yyyy}"/> <Run Text="à"/> <Run Text="{Binding App.Personal.BirthPlace, Mode=OneWay}"/>
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Text.Caption}" Margin="0,0,18,0">
+                            <Run Text="{Binding App.Personal.Email, Mode=OneWay}"/> · <Run Text="{Binding App.Personal.Phone, Mode=OneWay}"/>
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Text.Caption}" Margin="0,0,18,0">
+                            <Run Text="Bac"/> <Run Text="{Binding App.Academic.BacSection, Mode=OneWay}"/> <Run Text="{Binding App.Academic.BacYear, Mode=OneWay}"/>
+                            <Run Text="· moyenne"/> <Run Text="{Binding App.Academic.BacAverage, Mode=OneWay}" FontWeight="SemiBold"/>
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Text.Caption}">
+                            <Run Text="Soumis le"/> <Run Text="{Binding App.SubmittedAtUtc, Mode=OneWay, Converter={StaticResource UtcToLocal}}"/>
+                        </TextBlock>
+                    </WrapPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock VerticalAlignment="Center" Margin="0,0,14,0" Visibility="{Binding App.RegistrationNumber, Converter={StaticResource HasValueToVis}}">
+                        <Run Text="N°" Foreground="{StaticResource Brush.TextMuted}"/> <Run Text="{Binding App.RegistrationNumber, Mode=OneWay}" FontWeight="Bold"/>
+                    </TextBlock>
+                    <Button Style="{StaticResource Button.Outline}" Command="{Binding DownloadCertificateCommand}"
+                            Visibility="{Binding App.CanDownloadCertificate, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Orientation="Horizontal"><md:PackIcon Kind="FileCertificateOutline"/><TextBlock Text="Attestation" Margin="6,0,0,0"/></StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="0,14,0,0">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="270"/><ColumnDefinition Width="14"/><ColumnDefinition/><ColumnDefinition Width="14"/><ColumnDefinition Width="320"/></Grid.ColumnDefinitions>
+
+            <!-- Liste des pièces -->
+            <Border Style="{StaticResource Card}" Padding="8">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Text.H3}" Margin="8,4,8,8">
+                        <Run Text="Pièces"/> <Run Text="{Binding PendingCount, Mode=OneWay, StringFormat=· {0} à vérifier}" FontSize="12" Foreground="{StaticResource Brush.TextMuted}"/>
+                    </TextBlock>
+                    <ListBox ItemsSource="{Binding App.Documents}" SelectedItem="{Binding SelectedDocument}" AutomationProperties.AutomationId="ReviewDocuments">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="2,4">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                        <ContentControl Content="{Binding Status}" ContentTemplate="{StaticResource StatusChip}"/>
+                                        <TextBlock Text="{Binding Version, StringFormat=v{0}}" Style="{StaticResource Text.Caption}" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                   Visibility="{Binding DocumentId, Converter={StaticResource HasValueToVis}}"/>
+                                        <TextBlock Text="obligatoire" Style="{StaticResource Text.Caption}" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                   Visibility="{Binding IsMandatory, Converter={StaticResource BoolToVis}}"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- Visionneuse -->
+            <Border Grid.Column="2" Style="{StaticResource Card}" Padding="0">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <Grid Margin="16,12,10,8">
+                        <StackPanel>
+                            <TextBlock Text="{Binding SelectedDocument.Name, TargetNullValue='Aucune pièce sélectionnée'}" Style="{StaticResource Text.H3}"/>
+                            <TextBlock Style="{StaticResource Text.Caption}" Visibility="{Binding SelectedDocument.DocumentId, Converter={StaticResource HasValueToVis}, FallbackValue=Collapsed}">
+                                <Run Text="{Binding SelectedDocument.FileName, Mode=OneWay}"/> · <Run Text="{Binding SelectedDocument.SizeBytes, Mode=OneWay, Converter={StaticResource FileSize}}"/>
+                                · <Run Text="envoyée le"/> <Run Text="{Binding SelectedDocument.UploadedAtUtc, Mode=OneWay, Converter={StaticResource UtcToLocal}}"/>
+                            </TextBlock>
+                        </StackPanel>
+                        <Button HorizontalAlignment="Right" Style="{StaticResource Button.Icon}" ToolTip="Ouvrir dans une fenêtre séparée" Command="{Binding OpenInWindowCommand}">
+                            <md:PackIcon Kind="OpenInNew"/>
+                        </Button>
+                    </Grid>
+                    <ctl:DocumentViewer Grid.Row="1" File="{Binding CurrentFile}" Placeholder="Sélectionnez une pièce envoyée pour l'afficher." Margin="8,0"/>
+                    <Border Grid.Row="1" Background="#CCFFFFFF" Visibility="{Binding IsFileLoading, Converter={StaticResource BoolToVis}}">
+                        <ProgressBar Style="{StaticResource MaterialDesignCircularProgressBar}" IsIndeterminate="True" Width="36" Height="36"/>
+                    </Border>
+                    <Border Grid.Row="1" Style="{StaticResource Banner.Danger}" VerticalAlignment="Top" Margin="16"
+                            Visibility="{Binding FileError, Converter={StaticResource HasValueToVis}}">
+                        <TextBlock Text="{Binding FileError}" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap"/>
+                    </Border>
+                    <Border Grid.Row="1" Style="{StaticResource Banner.Warning}" VerticalAlignment="Top" Margin="16"
+                            Visibility="{Binding SelectedDocument.Status, Converter={StaticResource EqualsVis}, ConverterParameter=Manquante, FallbackValue=Collapsed}">
+                        <TextBlock Text="Cette pièce n'a pas encore été fournie par l'étudiant." Foreground="{StaticResource Brush.Warning}"/>
+                    </Border>
+                    <!-- Décision sur la pièce -->
+                    <Border Grid.Row="2" BorderBrush="{StaticResource Brush.Border}" BorderThickness="0,1,0,0" Padding="16,10"
+                            Visibility="{Binding CanReviewSelected, Converter={StaticResource BoolToVis}}">
+                        <Grid>
+                            <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,260,0" Foreground="{StaticResource Brush.Danger}"
+                                       Visibility="{Binding SelectedDocument.RejectionReason, Converter={StaticResource HasValueToVis}}">
+                                <Run Text="Motif :" FontWeight="SemiBold"/> <Run Text="{Binding SelectedDocument.RejectionReason, Mode=OneWay}"/>
+                            </TextBlock>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Style="{StaticResource Button.Danger}" Command="{Binding RefuseDocumentCommand}" Margin="0,0,10,0"
+                                        AutomationProperties.AutomationId="RefuseDocumentButton">
+                                    <StackPanel Orientation="Horizontal"><md:PackIcon Kind="Close"/><TextBlock Text="Refuser" Margin="6,0,0,0"/></StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource Button.Success}" Command="{Binding AcceptDocumentCommand}" AutomationProperties.AutomationId="AcceptDocumentButton">
+                                    <StackPanel Orientation="Horizontal"><md:PackIcon Kind="Check"/><TextBlock Text="Accepter" Margin="6,0,0,0"/></StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Décision et historique -->
+            <ScrollViewer Grid.Column="4" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="Décision" Style="{StaticResource Text.H3}" Margin="0,0,0,10"/>
+                            <Border Style="{StaticResource Banner.Info}" Visibility="{Binding IsFinal, Converter={StaticResource BoolToVis}}">
+                                <TextBlock Text="Une décision finale a été prise pour ce dossier." TextWrapping="Wrap" Foreground="{StaticResource Brush.Info}"/>
+                            </Border>
+                            <StackPanel Visibility="{Binding CanDecide, Converter={StaticResource BoolToVis}}">
+                                <Border Style="{StaticResource Banner.Warning}" Margin="0,0,0,10"
+                                        Visibility="{Binding Blockers.Count, Converter={StaticResource HasValueToVis}}">
+                                    <StackPanel>
+                                        <TextBlock Text="Validation impossible pour l'instant :" FontWeight="SemiBold" Foreground="{StaticResource Brush.Warning}"/>
+                                        <ItemsControl ItemsSource="{Binding Blockers}" Margin="0,4,0,0">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate><TextBlock Text="{Binding StringFormat=• {0}}" TextWrapping="Wrap" Foreground="{StaticResource Brush.Warning}"/></DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Border>
+                                <ComboBox Style="{StaticResource Field.Combo}" md:HintAssist.Hint="Groupe d'affectation (facultatif)" ItemsSource="{Binding Groups}"
+                                          DisplayMemberPath="Display" SelectedItem="{Binding SelectedGroup}" IsEnabled="{Binding CanValidate}"
+                                          md:HintAssist.HelperText="Vide : groupe le moins chargé"/>
+                                <Button Style="{StaticResource Button.Success}" Command="{Binding ValidateCommand}" IsEnabled="{Binding CanValidate}" Margin="0,8,0,8"
+                                        HorizontalAlignment="Stretch" AutomationProperties.AutomationId="ValidateApplicationButton">
+                                    <StackPanel Orientation="Horizontal"><md:PackIcon Kind="CheckDecagramOutline"/><TextBlock Text="Valider l'inscription" Margin="8,0,0,0"/></StackPanel>
+                                </Button>
+                                <Button Content="Demander un complément" Style="{StaticResource Button.Outline}" Command="{Binding RequestComplementCommand}" Margin="0,0,0,8"
+                                        HorizontalAlignment="Stretch" AutomationProperties.AutomationId="RequestComplementButton"/>
+                                <Button Content="Rejeter le dossier" Style="{StaticResource Button.Flat}" Command="{Binding RejectCommand}" Foreground="{StaticResource Brush.Danger}"
+                                        HorizontalAlignment="Stretch" AutomationProperties.AutomationId="RejectApplicationButton"/>
+                            </StackPanel>
+                            <TextBlock Text="Le dossier est encore en brouillon : aucune décision n'est possible avant sa soumission." Style="{StaticResource Text.Muted}" TextWrapping="Wrap"
+                                       Visibility="{Binding App.Status, Converter={StaticResource EqualsVis}, ConverterParameter=Brouillon}"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Margin="0,14,0,0" Visibility="{Binding App.Decisions, Converter={StaticResource HasValueToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="Décisions" Style="{StaticResource Text.H3}" Margin="0,0,0,8"/>
+                            <ItemsControl ItemsSource="{Binding App.Decisions}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="0,0,0,10">
+                                            <TextBlock FontWeight="SemiBold"><Run Text="{Binding ActionLabel, Mode=OneWay}"/> · <Run Text="{Binding AdminName, Mode=OneWay}"/></TextBlock>
+                                            <TextBlock Text="{Binding CreatedAtUtc, Converter={StaticResource UtcToLocal}}" Style="{StaticResource Text.Caption}"/>
+                                            <TextBlock Text="{Binding Comment}" TextWrapping="Wrap" Visibility="{Binding Comment, Converter={StaticResource HasValueToVis}}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+                        <StackPanel>
+                            <TextBlock Text="Historique" Style="{StaticResource Text.H3}" Margin="0,0,0,8"/>
+                            <ItemsControl ItemsSource="{Binding History}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="0,0,0,10">
+                                            <TextBlock Text="{Binding Action}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                            <TextBlock Text="{Binding Details}" Style="{StaticResource Text.Caption}" TextWrapping="Wrap"
+                                                       Visibility="{Binding Details, Converter={StaticResource HasValueToVis}}"/>
+                                            <TextBlock Style="{StaticResource Text.Caption}">
+                                                <Run Text="{Binding CreatedAtUtc, Mode=OneWay, Converter={StaticResource UtcToLocal}}"/> · <Run Text="{Binding UserName, Mode=OneWay}"/>
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+        <ctl:PageState Grid.RowSpan="2"/>
+    </Grid>
+</UserControl>

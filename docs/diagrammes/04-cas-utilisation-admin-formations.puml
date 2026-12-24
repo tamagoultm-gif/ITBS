@@ -1,0 +1,37 @@
+@startuml
+!include style.iuml
+title Cas d'utilisation – Planification des formations
+top to bottom direction
+
+actor "Administrateur" as ADM
+
+rectangle "Gestion des formations et des salles" {
+  usecase "S'authentifier" as AUTH
+  usecase "Traiter les demandes\nde formation" as F1
+  usecase "Analyser les disponibilités\n(salles libres, conflits)" as F0
+  usecase "Planifier avec une salle libre\n(RG1, RG2, RG3, RG6)" as F2
+  usecase "Proposer un autre créneau" as F3
+  usecase "Refuser une demande (motif)" as F4
+  usecase "Reporter une séance\n(nouvelle salle / horaire)" as F5
+  usecase "Annuler une séance (motif)" as F6
+  usecase "Gérer les salles" as F7
+  usecase "Déclarer une indisponibilité\nde salle" as F8
+  usecase "Notifier l'enseignant\net les étudiants (RG5)" as N1
+}
+
+ADM --> F1
+ADM --> F5
+ADM --> F6
+ADM --> F7
+
+F1 ..> AUTH : <<include>>
+F7 ..> AUTH : <<include>>
+F1 ..> F0 : <<include>>
+F2 ..> F1 : <<extend>>
+F3 ..> F1 : <<extend>>
+F4 ..> F1 : <<extend>>
+F8 ..> F7 : <<extend>>
+F2 ..> N1 : <<include>>
+F5 ..> N1 : <<include>>
+F6 ..> N1 : <<include>>
+@enduml

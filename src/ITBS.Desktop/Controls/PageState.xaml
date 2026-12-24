@@ -1,0 +1,33 @@
+<UserControl x:Class="ITBS.Desktop.Controls.PageState"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+             x:Name="Root">
+    <!-- Superposition commune : chargement, erreur (avec « Réessayer ») et état vide.
+         Le DataContext est la page (PageViewModel). -->
+    <Grid>
+        <Border Background="#CCF4F6FB" Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}" Panel.ZIndex="3">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <ProgressBar Style="{StaticResource MaterialDesignCircularProgressBar}" IsIndeterminate="True" Width="38" Height="38"/>
+                <TextBlock Text="Chargement…" Style="{StaticResource Text.Muted}" Margin="0,12,0,0" HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+        <Border Background="{StaticResource Brush.Background}" Panel.ZIndex="2"
+                Visibility="{Binding LoadError, Converter={StaticResource HasValueToVis}}">
+            <Border Style="{StaticResource Card}" HorizontalAlignment="Center" VerticalAlignment="Center" MaxWidth="520" Padding="28">
+                <StackPanel>
+                    <md:PackIcon Kind="CloudAlertOutline" Width="44" Height="44" Foreground="{StaticResource Brush.Danger}" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Le chargement a échoué" Style="{StaticResource Text.H3}" HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                    <TextBlock Text="{Binding LoadError}" Style="{StaticResource Text.Muted}" TextAlignment="Center" Margin="0,8,0,0"/>
+                    <Button Content="Réessayer" Style="{StaticResource Button.Primary}" Command="{Binding ReloadCommand}"
+                            HorizontalAlignment="Center" Margin="0,18,0,0" AutomationProperties.AutomationId="RetryButton"/>
+                </StackPanel>
+            </Border>
+        </Border>
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Panel.ZIndex="1" Margin="0,40"
+                    Visibility="{Binding ShowEmpty, ElementName=Root, Converter={StaticResource BoolToVis}}">
+            <md:PackIcon Kind="{Binding EmptyIcon, ElementName=Root}" Width="52" Height="52" Foreground="#B6C2DA" HorizontalAlignment="Center"/>
+            <TextBlock Text="{Binding EmptyText, ElementName=Root}" Style="{StaticResource Text.Muted}" TextAlignment="Center" MaxWidth="420" Margin="0,10,0,0"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

@@ -1,0 +1,263 @@
+<UserControl x:Class="ITBS.Desktop.Views.Common.CalendarView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:ctl="clr-namespace:ITBS.Desktop.Controls"
+             xmlns:vm="clr-namespace:ITBS.Desktop.ViewModels.Common"
+             x:Name="Root">
+    <UserControl.Resources>
+        <!-- Bloc d'événement (vue semaine) -->
+        <DataTemplate x:Key="EventBlockTemplate">
+            <Button Command="{Binding DataContext.SelectEventCommand, ElementName=Root}" CommandParameter="{Binding Event}"
+                    Height="{Binding Height}" Padding="0" Cursor="Hand" Margin="1,1,3,1" ToolTip="{Binding Event.Title}">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="B" CornerRadius="6" BorderThickness="3,0,0,0" Padding="7,4" ClipToBounds="True"
+                                Background="{StaticResource Brush.AccentSoft}" BorderBrush="{StaticResource Brush.Accent}">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Event.Title}" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Brush.Navy}"/>
+                                <TextBlock Text="{Binding Event.TimeRange}" FontSize="11" Foreground="{StaticResource Brush.TextMuted}"/>
+                                <TextBlock Text="{Binding Event.ClassroomName}" FontSize="11" Foreground="{StaticResource Brush.TextMuted}" TextTrimming="CharacterEllipsis"/>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsUnavailability}" Value="True">
+                                <Setter TargetName="B" Property="Background" Value="{StaticResource Brush.WarningSoft}"/>
+                                <Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Brush.Warning}"/>
+                            </DataTrigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="B" Property="Opacity" Value="0.85"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid Margin="28,22,28,22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition/>
+        </Grid.RowDefinitions>
+
+        <!-- En-tête et barre d'outils -->
+        <Grid Margin="0,0,0,16">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel>
+                <TextBlock Text="{Binding Title}" Style="{StaticResource Text.H1}"/>
+                <TextBlock Style="{StaticResource Text.Muted}" Margin="0,4,0,0">
+                    <Run Text="{Binding RangeLabel, Mode=OneWay}"/> · <Run Text="{Binding EventCount, Mode=OneWay}"/> <Run Text="formation(s)"/>
+                </TextBlock>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                <ComboBox Width="220" Style="{StaticResource MaterialDesignOutlinedComboBox}" md:HintAssist.Hint="Toutes les salles" Padding="10,6"
+                          ItemsSource="{Binding Rooms}" SelectedItem="{Binding RoomFilter}" DisplayMemberPath="Name" Margin="0,0,10,0"
+                          md:TextFieldAssist.HasClearButton="True"
+                          Visibility="{Binding CanFilterRooms, Converter={StaticResource BoolToVis}}"/>
+                <Border Background="#E9EDF5" CornerRadius="9" Padding="3" Margin="0,0,10,0">
+                    <StackPanel Orientation="Horizontal">
+                        <Button Content="Semaine" Style="{StaticResource Segment}" Tag="{Binding IsWeek}" Command="{Binding ShowWeekCommand}"
+                                     AutomationProperties.AutomationId="CalendarWeek"/>
+                        <Button Content="Mois" Style="{StaticResource Segment}" Tag="{Binding IsMonth}" Command="{Binding ShowMonthCommand}"
+                                     AutomationProperties.AutomationId="CalendarMonth"/>
+                    </StackPanel>
+                </Border>
+                <Button Style="{StaticResource Button.Icon}" Command="{Binding PreviousCommand}" ToolTip="Période précédente"><md:PackIcon Kind="ChevronLeft" Width="22" Height="22"/></Button>
+                <Button Content="Aujourd'hui" Style="{StaticResource Button.Flat}" Command="{Binding TodayCommand}"/>
+                <Button Style="{StaticResource Button.Icon}" Command="{Binding NextCommand}" ToolTip="Période suivante"><md:PackIcon Kind="ChevronRight" Width="22" Height="22"/></Button>
+                <Button Style="{StaticResource Button.Outline}" Command="{Binding ExportIcsCommand}" Margin="10,0,0,0" ToolTip="Exporter au format iCalendar (.ics)">
+                    <StackPanel Orientation="Horizontal"><md:PackIcon Kind="CalendarExport" Margin="0,0,6,0"/><TextBlock Text="Exporter .ics"/></StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource Card}" Padding="0">
+                <Grid>
+                    <!-- ===================== Vue semaine -->
+                    <Grid Visibility="{Binding IsWeek, Converter={StaticResource BoolToVis}}">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+                        <Grid Margin="60,0,16,0">
+                            <ItemsControl ItemsSource="{Binding Days}">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="8,12" BorderBrush="{StaticResource Brush.Border}" BorderThickness="0,0,0,1">
+                                            <TextBlock Text="{Binding Header}" HorizontalAlignment="Center" FontWeight="SemiBold">
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+                                                        <Setter Property="Foreground" Value="{StaticResource Brush.TextMuted}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsToday}" Value="True">
+                                                                <Setter Property="Foreground" Value="{StaticResource Brush.Accent}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Grid>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <Grid Margin="0,0,16,12">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="60"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <ItemsControl ItemsSource="{Binding Hours}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding}" Height="56" Style="{StaticResource Text.Caption}" HorizontalAlignment="Right" Margin="0,-7,10,0"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <ItemsControl Grid.Column="1" ItemsSource="{Binding Days}">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Height="{Binding DataContext.DayHeight, ElementName=Root}">
+                                                <ItemsControl ItemsSource="{Binding DataContext.Hours, ElementName=Root}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border Height="56" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1,1,0,0"/>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <ItemsControl ItemsSource="{Binding Events}" ItemTemplate="{StaticResource EventBlockTemplate}" x:Name="Lanes">
+                                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><Canvas/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemContainerStyle>
+                                                        <Style TargetType="ContentPresenter">
+                                                            <Setter Property="Canvas.Top" Value="{Binding Top}"/>
+                                                            <Setter Property="Canvas.Left">
+                                                                <Setter.Value>
+                                                                    <MultiBinding Converter="{StaticResource BarLength}">
+                                                                        <Binding Path="Lane"/>
+                                                                        <Binding Path="LaneCount"/>
+                                                                        <Binding Path="ActualWidth" ElementName="Lanes"/>
+                                                                    </MultiBinding>
+                                                                </Setter.Value>
+                                                            </Setter>
+                                                            <Setter Property="Width">
+                                                                <Setter.Value>
+                                                                    <MultiBinding Converter="{StaticResource BarLength}">
+                                                                        <Binding Source="1"/>
+                                                                        <Binding Path="LaneCount"/>
+                                                                        <Binding Path="ActualWidth" ElementName="Lanes"/>
+                                                                    </MultiBinding>
+                                                                </Setter.Value>
+                                                            </Setter>
+                                                        </Style>
+                                                    </ItemsControl.ItemContainerStyle>
+                                                </ItemsControl>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Grid>
+                        </ScrollViewer>
+                    </Grid>
+
+                    <!-- ===================== Vue mois -->
+                    <Grid Visibility="{Binding IsMonth, Converter={StaticResource BoolToVis}}" Margin="12">
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+                        <ItemsControl ItemsSource="{Binding WeekDayNames}">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate><TextBlock Text="{Binding}" Style="{StaticResource Text.Label}" HorizontalAlignment="Center" Margin="0,4,0,8"/></DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ItemsControl Grid.Row="1" ItemsSource="{Binding Cells}">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="6" Columns="7"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border x:Name="Cell" BorderBrush="{StaticResource Brush.Border}" BorderThickness="0.5" Padding="6,4" Background="White">
+                                        <StackPanel>
+                                            <TextBlock x:Name="DayNum" Text="{Binding Date, StringFormat=dd}" FontWeight="SemiBold" FontSize="12.5" Foreground="{StaticResource Brush.Text}"/>
+                                            <ItemsControl ItemsSource="{Binding Visible}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Button Command="{Binding DataContext.SelectEventCommand, ElementName=Root}" CommandParameter="{Binding}" Cursor="Hand" Margin="0,2,0,0">
+                                                            <Button.Template>
+                                                                <ControlTemplate TargetType="Button">
+                                                                    <Border x:Name="Chip" CornerRadius="4" Padding="5,1" Background="{StaticResource Brush.AccentSoft}">
+                                                                        <TextBlock FontSize="11" TextTrimming="CharacterEllipsis" Foreground="{StaticResource Brush.Navy}">
+                                                                            <Run Text="{Binding StartsAt, StringFormat=HH:mm, Mode=OneWay}" FontWeight="SemiBold"/> <Run Text="{Binding Title, Mode=OneWay}"/>
+                                                                        </TextBlock>
+                                                                    </Border>
+                                                                    <ControlTemplate.Triggers>
+                                                                        <DataTrigger Binding="{Binding Kind}" Value="Indisponibilité">
+                                                                            <Setter TargetName="Chip" Property="Background" Value="{StaticResource Brush.WarningSoft}"/>
+                                                                        </DataTrigger>
+                                                                    </ControlTemplate.Triggers>
+                                                                </ControlTemplate>
+                                                            </Button.Template>
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <Button Content="{Binding MoreLabel}" Style="{StaticResource MaterialDesignFlatButton}" Height="20" Padding="2,0" FontSize="11"
+                                                    HorizontalAlignment="Left" Command="{Binding DataContext.OpenDayCommand, ElementName=Root}" CommandParameter="{Binding}"
+                                                    Visibility="{Binding MoreCount, Converter={StaticResource HasValueToVis}}"/>
+                                        </StackPanel>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding IsCurrentMonth}" Value="False">
+                                            <Setter TargetName="Cell" Property="Background" Value="#F8FAFC"/>
+                                            <Setter TargetName="DayNum" Property="Foreground" Value="#A0AEC0"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsSunday}" Value="True">
+                                            <Setter TargetName="Cell" Property="Background" Value="#F1F4F9"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsToday}" Value="True">
+                                            <Setter TargetName="DayNum" Property="Foreground" Value="{StaticResource Brush.Accent}"/>
+                                            <Setter TargetName="Cell" Property="BorderBrush" Value="{StaticResource Brush.Accent}"/>
+                                            <Setter TargetName="Cell" Property="BorderThickness" Value="1.5"/>
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                    <ctl:PageState/>
+                </Grid>
+            </Border>
+
+            <!-- Détail de l'événement sélectionné -->
+            <Border Grid.Column="1" Style="{StaticResource Card}" Width="300" Margin="16,0,0,0" VerticalAlignment="Top"
+                    Visibility="{Binding Selected, Converter={StaticResource HasValueToVis}}">
+                <StackPanel>
+                    <Grid>
+                        <TextBlock Text="{Binding Selected.Kind}" Style="{StaticResource Text.Label}"/>
+                        <Button Style="{StaticResource Button.Icon}" HorizontalAlignment="Right" Margin="0,-10,-10,0" Command="{Binding SelectEventCommand}" CommandParameter="{x:Null}" ToolTip="Fermer">
+                            <md:PackIcon Kind="Close"/>
+                        </Button>
+                    </Grid>
+                    <TextBlock Text="{Binding Selected.Title}" Style="{StaticResource Text.H3}" TextWrapping="Wrap"/>
+                    <ContentControl Content="{Binding Selected.Status}" ContentTemplate="{StaticResource StatusChip}" Margin="0,8,0,0"/>
+                    <Separator Style="{StaticResource Divider}"/>
+                    <TextBlock Text="DATE" Style="{StaticResource Text.Label}"/>
+                    <TextBlock Text="{Binding Selected.StartsAt, Converter={StaticResource DateFmt}, ConverterParameter='dddd dd MMMM yyyy'}" Style="{StaticResource Text.Value}"/>
+                    <TextBlock Text="{Binding Selected.TimeRange}" Style="{StaticResource Text.Body}" Margin="0,0,0,10"/>
+                    <TextBlock Text="SALLE" Style="{StaticResource Text.Label}"/>
+                    <TextBlock Style="{StaticResource Text.Value}" Margin="0,0,0,10">
+                        <Run Text="{Binding Selected.ClassroomName, Mode=OneWay}"/> <Run Text="· Bloc" Foreground="{StaticResource Brush.TextMuted}"/> <Run Text="{Binding Selected.Building, Mode=OneWay}" Foreground="{StaticResource Brush.TextMuted}"/>
+                    </TextBlock>
+                    <StackPanel Visibility="{Binding Selected.TeacherName, Converter={StaticResource HasValueToVis}}">
+                        <TextBlock Text="FORMATEUR" Style="{StaticResource Text.Label}"/>
+                        <TextBlock Text="{Binding Selected.TeacherName}" Style="{StaticResource Text.Value}" Margin="0,0,0,10"/>
+                    </StackPanel>
+                    <StackPanel Visibility="{Binding Selected.Groups, Converter={StaticResource HasValueToVis}}">
+                        <TextBlock Text="GROUPES" Style="{StaticResource Text.Label}"/>
+                        <TextBlock Text="{Binding Selected.Groups}" Style="{StaticResource Text.Value}" Margin="0,0,0,10"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding Selected.Description}" Style="{StaticResource Text.Muted}"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

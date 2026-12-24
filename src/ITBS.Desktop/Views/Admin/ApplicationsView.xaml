@@ -1,0 +1,94 @@
+<UserControl x:Class="ITBS.Desktop.Views.Admin.ApplicationsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:ctl="clr-namespace:ITBS.Desktop.Controls"
+             x:Name="Root">
+    <Grid Margin="28,22">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <Grid>
+            <StackPanel>
+                <TextBlock Text="Dossiers d'inscription" Style="{StaticResource Text.H1}"/>
+                <TextBlock Text="{Binding TotalCount, StringFormat={}{0} dossier(s) correspondant aux filtres}" Style="{StaticResource Text.Muted}" Margin="0,4,0,0"/>
+            </StackPanel>
+            <Button Style="{StaticResource Button.Outline}" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding ExportCsvCommand}"
+                    ToolTip="Exporte les inscrits validés (période et filière filtrées) au format CSV compatible Excel" AutomationProperties.AutomationId="ExportCsvButton">
+                <StackPanel Orientation="Horizontal"><md:PackIcon Kind="MicrosoftExcel"/><TextBlock Text="Exporter les inscrits (Excel)" Margin="8,0,0,0"/></StackPanel>
+            </Button>
+        </Grid>
+
+        <WrapPanel Grid.Row="1" Margin="0,16,0,2">
+            <TextBox Style="{StaticResource Field}" Width="260" Margin="0,0,12,14" md:HintAssist.Hint="Nom, CIN ou n° d'inscription"
+                     Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="ApplicationsSearch">
+                <TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding ApplySearchCommand}"/></TextBox.InputBindings>
+            </TextBox>
+            <ComboBox Style="{StaticResource Field.Combo}" Width="190" Margin="0,0,12,14" md:HintAssist.Hint="Statut" ItemsSource="{Binding StatusOptions}"
+                      DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding Status}" AutomationProperties.AutomationId="ApplicationsStatus"/>
+            <ComboBox Style="{StaticResource Field.Combo}" Width="270" Margin="0,0,12,14" md:HintAssist.Hint="Filière" ItemsSource="{Binding ProgramOptions}"
+                      DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding ProgramId}"/>
+            <ComboBox Style="{StaticResource Field.Combo}" Width="230" Margin="0,0,12,14" md:HintAssist.Hint="Période" ItemsSource="{Binding PeriodOptions}"
+                      DisplayMemberPath="Label" SelectedValuePath="Value" SelectedValue="{Binding PeriodId}"/>
+            <CheckBox Content="Inclure les brouillons" IsChecked="{Binding IncludeDrafts}" VerticalAlignment="Center" Margin="0,0,12,14"/>
+            <Button Content="Rechercher" Style="{StaticResource Button.Primary}" Command="{Binding ApplySearchCommand}" Margin="0,0,8,14"/>
+            <Button Content="Réinitialiser" Style="{StaticResource Button.Flat}" Command="{Binding ClearFiltersCommand}" Margin="0,0,0,14"/>
+        </WrapPanel>
+
+        <Border Grid.Row="2" Style="{StaticResource Card}" Padding="0">
+            <DataGrid Style="{StaticResource Grid.Main}" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}" AutomationProperties.AutomationId="ApplicationsGrid"
+                      MouseDoubleClick="OnRowDoubleClick">
+                <DataGrid.InputBindings>
+                    <KeyBinding Key="Enter" Command="{Binding OpenCommand}"/>
+                </DataGrid.InputBindings>
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Étudiant" Binding="{Binding StudentName}" Width="2*"/>
+                    <DataGridTextColumn Header="CIN" Binding="{Binding Cin}" Width="100"/>
+                    <DataGridTextColumn Header="Filière" Binding="{Binding ProgramCode}" Width="80"/>
+                    <DataGridTextColumn Header="Niveau" Binding="{Binding LevelCode}" Width="70"/>
+                    <DataGridTextColumn Header="Type" Binding="{Binding TypeLabel}" Width="1.3*"/>
+                    <DataGridTemplateColumn Header="Statut" Width="1.4*" SortMemberPath="Status">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate><ContentControl Content="{Binding Status}" ContentTemplate="{StaticResource StatusChip}"/></DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="Pièces" Width="1.4*">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock VerticalAlignment="Center" ToolTip="acceptées / à vérifier / refusées / total">
+                                    <Run Text="{Binding DocumentsAccepted, Mode=OneWay}" Foreground="{StaticResource Brush.Success}" FontWeight="SemiBold"/> ·
+                                    <Run Text="{Binding DocumentsPending, Mode=OneWay}" Foreground="{StaticResource Brush.Info}" FontWeight="SemiBold"/> ·
+                                    <Run Text="{Binding DocumentsRejected, Mode=OneWay}" Foreground="{StaticResource Brush.Danger}" FontWeight="SemiBold"/>
+                                    <Run Text="/" Foreground="{StaticResource Brush.TextMuted}"/> <Run Text="{Binding DocumentsTotal, Mode=OneWay}"/>
+                                </TextBlock>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn Header="Soumis le" Binding="{Binding SubmittedAtUtc, Converter={StaticResource UtcToLocal}}" Width="1.3*" SortMemberPath="SubmittedAtUtc"/>
+                    <DataGridTextColumn Header="N° d'inscription" Binding="{Binding RegistrationNumber}" Width="1.3*"/>
+                    <DataGridTemplateColumn Width="Auto">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <Button Content="Ouvrir" Style="{StaticResource Button.Flat}" Height="30"
+                                        Command="{Binding DataContext.OpenCommand, ElementName=Root}" CommandParameter="{Binding}"
+                                        AutomationProperties.AutomationId="{Binding Cin, StringFormat=OpenApplication_{0}}"/>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Style="{StaticResource Button.Icon}" Command="{Binding PreviousPageCommand}" IsEnabled="{Binding CanPrevious}" ToolTip="Page précédente">
+                <md:PackIcon Kind="ChevronLeft"/>
+            </Button>
+            <TextBlock VerticalAlignment="Center" Margin="10,0" Style="{StaticResource Text.Muted}">
+                <Run Text="Page"/> <Run Text="{Binding Page, Mode=OneWay}" FontWeight="SemiBold"/> <Run Text="sur"/> <Run Text="{Binding TotalPages, Mode=OneWay}"/>
+            </TextBlock>
+            <Button Style="{StaticResource Button.Icon}" Command="{Binding NextPageCommand}" IsEnabled="{Binding CanNext}" ToolTip="Page suivante">
+                <md:PackIcon Kind="ChevronRight"/>
+            </Button>
+        </StackPanel>
+
+        <ctl:PageState Grid.Row="2" EmptyIcon="FolderSearchOutline" EmptyText="Aucun dossier ne correspond à ces critères."/>
+    </Grid>
+</UserControl>

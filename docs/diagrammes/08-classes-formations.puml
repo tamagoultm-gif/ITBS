@@ -1,0 +1,126 @@
+@startuml
+!include style.iuml
+title Diagramme de classes – Formations, salles et notifications
+hide empty methods
+skinparam linetype ortho
+
+class User {
+  - Id : int
+  - Email : string
+  - Role : UserRole
+  - IsActive : bool
+}
+class Teacher {
+  - Id : int
+  - Matricule : string
+  - FirstName : string
+  - LastName : string
+  - Department : string
+  + FullName() : string
+}
+class AcademicGroup {
+  - Id : int
+  - Name : string
+  - AcademicYear : string
+  - Capacity : int
+}
+class TrainingRequest {
+  - Id : int
+  - Title : string
+  - Description : string
+  - RequestedStart : DateTime
+  - DurationMinutes : int
+  - ParticipantCount : int
+  - NeedsProjector : bool
+  - NeedsComputers : bool
+  - NeedsInternet : bool
+  - PreferredRoomType : ClassroomType
+  - Status : TrainingRequestStatus
+  - AdminComment : string
+  - CancellationRequested : bool
+  + RequestedEnd() : DateTime
+}
+class ProposedTimeSlot {
+  - Id : int
+  - StartsAt : DateTime
+  - EndsAt : DateTime
+  - Origin : SlotOrigin
+  - Status : SlotStatus
+  - Comment : string
+}
+class TrainingSession {
+  - Id : int
+  - StartsAt : DateTime
+  - EndsAt : DateTime
+  - Status : TrainingSessionStatus
+  - CancelReason : string
+}
+class Classroom {
+  - Id : int
+  - Name : string
+  - Building : string
+  - Capacity : int
+  - Type : ClassroomType
+  - HasProjector : bool
+  - HasComputers : bool
+  - ComputerCount : int
+  - HasInternet : bool
+  - IsActive : bool
+}
+class ClassroomUnavailablePeriod {
+  - Id : int
+  - StartsAt : DateTime
+  - EndsAt : DateTime
+  - Reason : string
+}
+class Notification {
+  - Id : int
+  - Title : string
+  - Message : string
+  - Kind : NotificationKind
+  - Category : string
+  - IsRead : bool
+  - CreatedAtUtc : DateTime
+}
+class AuditLog {
+  - Id : long
+  - Action : string
+  - EntityType : string
+  - EntityId : int
+  - Details : string
+  - CreatedAtUtc : DateTime
+}
+class SystemSetting {
+  - Key : string
+  - Value : string
+}
+
+enum TrainingRequestStatus {
+  EnAttente
+  CreneauPropose
+  Planifiee
+  Refusee
+  Annulee
+  Realisee
+}
+enum ClassroomType {
+  Cours
+  Laboratoire
+  Amphitheatre
+}
+
+User "1" -- "0..1" Teacher
+Teacher "1" -- "0..*" TrainingRequest : demande >
+TrainingRequest "0..*" -- "1..*" AcademicGroup : concerne >
+TrainingRequest "1" *-- "0..*" ProposedTimeSlot
+ProposedTimeSlot "0..*" -- "0..1" Classroom
+TrainingRequest "1" -- "0..1" TrainingSession : donne lieu à >
+TrainingSession "0..*" -- "1" Classroom : se déroule dans >
+TrainingSession "0..*" -- "1" Teacher : animée par >
+Classroom "1" *-- "0..*" ClassroomUnavailablePeriod
+User "1" *-- "0..*" Notification
+User "0..1" -- "0..*" AuditLog : auteur
+
+TrainingRequest ..> TrainingRequestStatus
+Classroom ..> ClassroomType
+@enduml

@@ -1,0 +1,74 @@
+<UserControl x:Class="ITBS.Desktop.Views.Common.ProfileView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:ctl="clr-namespace:ITBS.Desktop.Controls">
+    <Grid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="28,22" MaxWidth="1000" HorizontalAlignment="Left">
+                <TextBlock Text="{Binding Title}" Style="{StaticResource Text.H1}"/>
+                <TextBlock Text="Vos informations de compte et la sécurité de votre accès." Style="{StaticResource Text.Muted}" Margin="0,4,0,18"/>
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="20"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource Card}" VerticalAlignment="Top">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                                <Border Width="56" Height="56" CornerRadius="28" Background="{StaticResource Brush.Navy}">
+                                    <TextBlock Text="{Binding User.Initials}" Foreground="White" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding User.FullName}" Style="{StaticResource Text.H2}"/>
+                                    <TextBlock Text="{Binding User.Role, Converter={StaticResource EnumLabel}}" Style="{StaticResource Text.Muted}"/>
+                                </StackPanel>
+                            </StackPanel>
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="E-MAIL" Style="{StaticResource Text.Label}"/>
+                                    <TextBlock Text="{Binding User.Email, TargetNullValue='—'}" Style="{StaticResource Text.Value}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Visibility="{Binding User.Cin, Converter={StaticResource HasValueToVis}}">
+                                    <TextBlock Text="NUMÉRO CIN" Style="{StaticResource Text.Label}"/>
+                                    <TextBlock Text="{Binding User.Cin}" Style="{StaticResource Text.Value}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Visibility="{Binding User.Department, Converter={StaticResource HasValueToVis}}">
+                                    <TextBlock Text="DÉPARTEMENT" Style="{StaticResource Text.Label}"/>
+                                    <TextBlock Text="{Binding User.Department}" Style="{StaticResource Text.Value}"/>
+                                </StackPanel>
+                            </Grid>
+                            <Separator Style="{StaticResource Divider}"/>
+                            <TextBlock Text="Coordonnées" Style="{StaticResource Text.H3}" Margin="0,0,0,12"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Prénom" Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEditName}"/>
+                                <TextBox Grid.Column="2" Style="{StaticResource Field}" md:HintAssist.Hint="Nom" Text="{Binding LastName, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEditName}"/>
+                            </Grid>
+                            <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Téléphone" Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Text="Pour modifier votre nom, mettez à jour votre dossier d'inscription ou contactez la scolarité." Style="{StaticResource Text.Caption}"
+                                       Visibility="{Binding CanEditName, Converter={StaticResource BoolToVis}, ConverterParameter=inverse}" Margin="0,0,0,12"/>
+                            <Button Content="Enregistrer" Style="{StaticResource Button.Primary}" HorizontalAlignment="Left" Command="{Binding SaveProfileCommand}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource Card}" VerticalAlignment="Top">
+                        <StackPanel>
+                            <TextBlock Text="Changer mon mot de passe" Style="{StaticResource Text.H3}"/>
+                            <TextBlock Text="Au moins 8 caractères avec une majuscule, une minuscule et un chiffre. Les sessions ouvertes ailleurs seront déconnectées."
+                                       Style="{StaticResource Text.Muted}" Margin="0,4,0,16"/>
+                            <Border Style="{StaticResource Banner.Danger}" Margin="0,0,0,12" Visibility="{Binding PasswordError, Converter={StaticResource HasValueToVis}}">
+                                <TextBlock Text="{Binding PasswordError}" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap"/>
+                            </Border>
+                            <PasswordBox Style="{StaticResource Field.Password}" md:HintAssist.Hint="Mot de passe actuel"
+                                         md:PasswordBoxAssist.Password="{Binding CurrentPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            <PasswordBox Style="{StaticResource Field.Password}" md:HintAssist.Hint="Nouveau mot de passe"
+                                         md:PasswordBoxAssist.Password="{Binding NewPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            <PasswordBox Style="{StaticResource Field.Password}" md:HintAssist.Hint="Confirmer le nouveau mot de passe"
+                                         md:PasswordBoxAssist.Password="{Binding ConfirmPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            <Button Content="Modifier le mot de passe" Style="{StaticResource Button.Primary}" HorizontalAlignment="Left" Command="{Binding ChangePasswordCommand}"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+        <ctl:PageState/>
+    </Grid>
+</UserControl>

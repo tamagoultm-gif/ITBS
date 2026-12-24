@@ -1,0 +1,30 @@
+[
+  {
+    "Name": "ITBS – API + Desktop (SQLite, sans installation)",
+    "Projects": [
+      {
+        "Path": "src\\ITBS.API\\ITBS.API.csproj",
+        "Action": "Start",
+        "DebugTarget": "http-sqlite"
+      },
+      {
+        "Path": "src\\ITBS.Desktop\\ITBS.Desktop.csproj",
+        "Action": "Start"
+      }
+    ]
+  },
+  {
+    "Name": "ITBS – API + Desktop (SQL Server LocalDB)",
+    "Projects": [
+      {
+        "Path": "src\\ITBS.API\\ITBS.API.csproj",
+        "Action": "Start",
+        "DebugTarget": "http"
+      },
+      {
+        "Path": "src\\ITBS.Desktop\\ITBS.Desktop.csproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]

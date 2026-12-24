@@ -1,0 +1,15 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <Company>ITBS</Company>
+    <Product>ITBS – Gestion des Inscriptions et des Formations</Product>
+    <Version>1.0.0</Version>
+    <!-- Les projets ciblent .NET 8 (LTS). Si seul un runtime plus récent est installé
+         (ex. Visual Studio 2026 avec .NET 10), l'exécution bascule sur celui-ci. -->
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+</Project>

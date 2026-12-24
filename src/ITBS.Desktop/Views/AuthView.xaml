@@ -1,0 +1,164 @@
+<UserControl x:Class="ITBS.Desktop.Views.AuthView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:md="http://materialdesigninxaml.net/winfx/xaml/themes"
+             xmlns:loc="clr-namespace:ITBS.Desktop.Localization"
+             xmlns:vm="clr-namespace:ITBS.Desktop.ViewModels">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="5*"/>
+            <ColumnDefinition Width="6*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Panneau de marque -->
+        <Border Grid.Column="0">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#0B1F4B" Offset="0"/>
+                    <GradientStop Color="#173A8A" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <Grid Margin="56,48">
+                <StackPanel VerticalAlignment="Top" Orientation="Horizontal">
+                    <Image Source="/Resources/logo.png" Width="44" Height="44"/>
+                    <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="ITBS" Foreground="White" FontSize="20" FontWeight="Bold"/>
+                        <TextBlock Text="Institut de formation" Foreground="{StaticResource Brush.TextOnNavyMuted}" FontSize="12.5"/>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel VerticalAlignment="Center" MaxWidth="440" HorizontalAlignment="Left">
+                    <TextBlock Text="Gestion des Inscriptions et des Formations" Foreground="White" FontSize="32" FontWeight="SemiBold" TextWrapping="Wrap" LineHeight="40"/>
+                    <TextBlock Text="{loc:T AppTagline}" Foreground="{StaticResource Brush.TextOnNavyMuted}" FontSize="15" TextWrapping="Wrap" Margin="0,16,0,0"/>
+                    <StackPanel Margin="0,34,0,0">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                            <md:PackIcon Kind="FileDocumentCheckOutline" Foreground="#7EA3FF" Width="22" Height="22"/>
+                            <TextBlock Text="Dossier d'inscription en ligne et suivi en temps réel" Foreground="White" Margin="12,0,0,0" FontSize="14" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                            <md:PackIcon Kind="CameraDocument" Foreground="#7EA3FF" Width="22" Height="22"/>
+                            <TextBlock Text="Pièces importées, scannées ou photographiées" Foreground="White" Margin="12,0,0,0" FontSize="14" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <md:PackIcon Kind="CalendarCheck" Foreground="#7EA3FF" Width="22" Height="22"/>
+                            <TextBlock Text="Formations planifiées sans conflit de salle" Foreground="White" Margin="12,0,0,0" FontSize="14" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+                <TextBlock VerticalAlignment="Bottom" Text="Données personnelles protégées – loi organique n° 2004-63." Foreground="{StaticResource Brush.TextOnNavyMuted}" FontSize="12"/>
+            </Grid>
+        </Border>
+
+        <!-- Formulaires -->
+        <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+            <Grid MinHeight="640">
+                <Border Style="{StaticResource Card}" Width="460" VerticalAlignment="Center" HorizontalAlignment="Center" Padding="36,32" Margin="24">
+                    <StackPanel>
+                        <TextBlock Text="{Binding Heading}" Style="{StaticResource Text.H1}"/>
+                        <TextBlock Text="{Binding SubHeading}" Style="{StaticResource Text.Muted}" Margin="0,6,0,22"/>
+
+                        <Border Style="{StaticResource Banner.Info}" Margin="0,0,0,14" Visibility="{Binding InfoMessage, Converter={StaticResource HasValueToVis}}">
+                            <TextBlock Text="{Binding InfoMessage}" Foreground="{StaticResource Brush.Info}" TextWrapping="Wrap" FontSize="13"/>
+                        </Border>
+                        <Border Style="{StaticResource Banner.Danger}" Margin="0,0,0,14" Visibility="{Binding ErrorMessage, Converter={StaticResource HasValueToVis}}">
+                            <TextBlock Text="{Binding ErrorMessage}" Foreground="{StaticResource Brush.Danger}" TextWrapping="Wrap" FontSize="13"
+                                       AutomationProperties.AutomationId="AuthError"/>
+                        </Border>
+
+                        <!-- Connexion -->
+                        <StackPanel Visibility="{Binding IsLogin, Converter={StaticResource BoolToVis}}">
+                            <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="E-mail ou numéro CIN"
+                                     Text="{Binding Identifier, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="LoginIdentifier"/>
+                            <PasswordBox Style="{StaticResource Field.Password}" md:HintAssist.Hint="Mot de passe"
+                                         md:PasswordBoxAssist.Password="{Binding Password, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                         AutomationProperties.AutomationId="LoginPassword"/>
+                            <Button Content="Se connecter" Style="{StaticResource Button.Primary}" Command="{Binding LoginCommand}" IsDefault="{Binding IsLogin}"
+                                    Height="44" Margin="0,6,0,0" AutomationProperties.AutomationId="LoginButton"
+                                    md:ButtonProgressAssist.IsIndicatorVisible="{Binding IsBusy}" md:ButtonProgressAssist.Value="-1"
+                                    md:ButtonProgressAssist.IsIndeterminate="True"/>
+                            <Button Content="Mot de passe oublié ?" Style="{StaticResource Button.Flat}" HorizontalAlignment="Center" Margin="0,10,0,0"
+                                    Command="{Binding SwitchToCommand}" CommandParameter="{x:Static vm:AuthMode.Forgot}" AutomationProperties.AutomationId="ForgotLink"/>
+                            <Separator Style="{StaticResource Divider}"/>
+                            <TextBlock Text="Nouvel étudiant ?" Style="{StaticResource Text.Muted}" HorizontalAlignment="Center"/>
+                            <Button Content="Créer mon compte étudiant" Style="{StaticResource Button.Outline}" Margin="0,8,0,0"
+                                    Command="{Binding SwitchToCommand}" CommandParameter="{x:Static vm:AuthMode.Register}" AutomationProperties.AutomationId="RegisterLink"/>
+                        </StackPanel>
+
+                        <!-- Création de compte -->
+                        <StackPanel Visibility="{Binding IsRegister, Converter={StaticResource BoolToVis}}">
+                            <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Numéro CIN (8 chiffres)" MaxLength="8"
+                                     Text="{Binding Cin, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="RegisterCin"/>
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Prénom" Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBox Grid.Column="2" Style="{StaticResource Field}" md:HintAssist.Hint="Nom" Text="{Binding LastName, UpdateSourceTrigger=PropertyChanged}"/>
+                            </Grid>
+                            <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Adresse e-mail" Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Téléphone (ex. 22 123 456)" Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}"/>
+                            <PasswordBox Style="{StaticResource Field.Password}" md:HintAssist.Hint="Mot de passe (8 caractères, majuscule, minuscule, chiffre)"
+                                         md:PasswordBoxAssist.Password="{Binding NewPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            <PasswordBox Style="{StaticResource Field.Password}" md:HintAssist.Hint="Confirmer le mot de passe"
+                                         md:PasswordBoxAssist.Password="{Binding ConfirmPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Text="Recevoir le code de vérification par :" Style="{StaticResource Text.Muted}"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,6,0,12">
+                                <RadioButton Content="E-mail" IsChecked="{Binding UseSms, Converter={StaticResource Not}}" Margin="0,0,18,0"/>
+                                <RadioButton Content="SMS" IsChecked="{Binding UseSms}"/>
+                            </StackPanel>
+                            <Button Content="Créer mon compte" Style="{StaticResource Button.Primary}" Command="{Binding RegisterCommand}" Height="44"
+                                    md:ButtonProgressAssist.IsIndicatorVisible="{Binding IsBusy}" md:ButtonProgressAssist.IsIndeterminate="True"/>
+                            <Button Content="J'ai déjà un compte" Style="{StaticResource Button.Flat}" HorizontalAlignment="Center" Margin="0,10,0,0"
+                                    Command="{Binding SwitchToCommand}" CommandParameter="{x:Static vm:AuthMode.Login}"/>
+                        </StackPanel>
+
+                        <!-- Code OTP (vérification et réinitialisation) -->
+                        <StackPanel Visibility="{Binding DevelopmentCode, Converter={StaticResource HasValueToVis}}" Margin="0,0,0,14">
+                            <Border Style="{StaticResource Banner.Warning}">
+                                <StackPanel>
+                                    <TextBlock Text="Mode développement – aucun service d'envoi configuré" FontWeight="SemiBold" Foreground="{StaticResource Brush.Warning}" FontSize="12.5"/>
+                                    <TextBlock Foreground="{StaticResource Brush.Warning}" FontSize="12.5" TextWrapping="Wrap">
+                                        <Run Text="Code de test :"/> <Run Text="{Binding DevelopmentCode, Mode=OneWay}" FontWeight="Bold" FontSize="14"/>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <StackPanel Visibility="{Binding IsVerify, Converter={StaticResource BoolToVis}}">
+                            <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Code à 6 chiffres" MaxLength="6" FontSize="18"
+                                     Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.AutomationId="OtpCode"/>
+                            <Button Content="Vérifier et accéder à mon espace" Style="{StaticResource Button.Primary}" Command="{Binding VerifyCommand}" Height="44"
+                                    md:ButtonProgressAssist.IsIndicatorVisible="{Binding IsBusy}" md:ButtonProgressAssist.IsIndeterminate="True"/>
+                            <Button Content="{Binding ResendLabel}" Style="{StaticResource Button.Flat}" HorizontalAlignment="Center" Margin="0,10,0,0"
+                                    Command="{Binding ResendCommand}" IsEnabled="{Binding CanResend}"/>
+                            <Button Content="Retour à la connexion" Style="{StaticResource Button.Flat}" HorizontalAlignment="Center"
+                                    Command="{Binding SwitchToCommand}" CommandParameter="{x:Static vm:AuthMode.Login}"/>
+                        </StackPanel>
+
+                        <!-- Mot de passe oublié -->
+                        <StackPanel Visibility="{Binding IsForgot, Converter={StaticResource BoolToVis}}">
+                            <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="E-mail ou numéro CIN"
+                                     Text="{Binding Identifier, UpdateSourceTrigger=PropertyChanged}"/>
+                            <Button Content="Recevoir un code" Style="{StaticResource Button.Primary}" Command="{Binding ForgotCommand}" Height="44"
+                                    md:ButtonProgressAssist.IsIndicatorVisible="{Binding IsBusy}" md:ButtonProgressAssist.IsIndeterminate="True"/>
+                            <Button Content="Retour à la connexion" Style="{StaticResource Button.Flat}" HorizontalAlignment="Center" Margin="0,10,0,0"
+                                    Command="{Binding SwitchToCommand}" CommandParameter="{x:Static vm:AuthMode.Login}"/>
+                        </StackPanel>
+
+                        <StackPanel Visibility="{Binding IsReset, Converter={StaticResource BoolToVis}}">
+                            <TextBox Style="{StaticResource Field}" md:HintAssist.Hint="Code reçu (6 chiffres)" MaxLength="6"
+                                     Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}"/>
+                            <PasswordBox Style="{StaticResource Field.Password}" md:HintAssist.Hint="Nouveau mot de passe"
+                                         md:PasswordBoxAssist.Password="{Binding NewPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            <PasswordBox Style="{StaticResource Field.Password}" md:HintAssist.Hint="Confirmer le mot de passe"
+                                         md:PasswordBoxAssist.Password="{Binding ConfirmPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                            <Button Content="Modifier mon mot de passe" Style="{StaticResource Button.Primary}" Command="{Binding ResetCommand}" Height="44"
+                                    md:ButtonProgressAssist.IsIndicatorVisible="{Binding IsBusy}" md:ButtonProgressAssist.IsIndeterminate="True"/>
+                            <Button Content="{Binding ResendLabel}" Style="{StaticResource Button.Flat}" HorizontalAlignment="Center" Margin="0,10,0,0"
+                                    Command="{Binding ForgotCommand}" IsEnabled="{Binding CanResend}"/>
+                            <Button Content="Retour à la connexion" Style="{StaticResource Button.Flat}" HorizontalAlignment="Center"
+                                    Command="{Binding SwitchToCommand}" CommandParameter="{x:Static vm:AuthMode.Login}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

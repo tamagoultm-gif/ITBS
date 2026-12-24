@@ -1,0 +1,36 @@
+@startuml
+!include style.iuml
+title Cas d'utilisation – Administration des inscriptions
+left to right direction
+
+actor "Administrateur" as ADM
+
+rectangle "Gestion des inscriptions" {
+  usecase "S'authentifier" as AUTH
+  usecase "Consulter le tableau de bord\n(indicateurs, graphiques)" as T1
+  usecase "Consulter et filtrer\nles dossiers" as A1
+  usecase "Exporter les inscrits (CSV)" as A7
+  usecase "Vérifier un dossier" as A2
+  usecase "Accepter une pièce" as A3
+  usecase "Refuser une pièce (motif)\n→ complément demandé" as A3b
+  usecase "Valider l'inscription\n(toutes les pièces acceptées)" as A4
+  usecase "Demander un complément" as A5
+  usecase "Rejeter le dossier (motif)" as A6
+  usecase "Générer matricule, groupe\net attestation PDF" as A8
+}
+
+ADM --> T1
+ADM --> A1
+ADM --> A2
+
+T1 ..> AUTH : <<include>>
+A1 ..> AUTH : <<include>>
+A2 ..> AUTH : <<include>>
+A7 ..> A1 : <<extend>>
+A3 ..> A2 : <<extend>>
+A3b ..> A2 : <<extend>>
+A4 ..> A2 : <<extend>>
+A5 ..> A2 : <<extend>>
+A6 ..> A2 : <<extend>>
+A4 ..> A8 : <<include>>
+@enduml

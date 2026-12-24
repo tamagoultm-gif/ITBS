@@ -1,0 +1,36 @@
+@startuml
+!include style.iuml
+title Cas d'utilisation détaillés – Enseignant
+top to bottom direction
+
+actor "Enseignant" as ENS
+
+rectangle "Espace enseignant" {
+  usecase "S'authentifier" as AUTH
+  usecase "Consulter son tableau de bord" as E0
+  usecase "Créer une demande de formation\n(RG4 : 48 h à l'avance, RG3)" as E1
+  usecase "Préciser les besoins\n(groupes, effectif, équipements)" as E1a
+  usecase "Proposer des créneaux\nde remplacement" as E1b
+  usecase "Modifier une demande\nen attente" as E2
+  usecase "Annuler une demande" as E3
+  usecase "Répondre à un créneau proposé\n(accepter / refuser)" as E4
+  usecase "Demander l'annulation\nd'une formation planifiée" as E5
+  usecase "Consulter son calendrier" as E6
+  usecase "Consulter ses notifications" as E7
+}
+
+ENS --> E0
+ENS --> E1
+ENS --> E2
+ENS --> E3
+ENS --> E4
+ENS --> E5
+ENS --> E6
+ENS --> E7
+
+E0 ..> AUTH : <<include>>
+E1 ..> AUTH : <<include>>
+E1 ..> E1a : <<include>>
+E1b ..> E1 : <<extend>>
+
+@enduml

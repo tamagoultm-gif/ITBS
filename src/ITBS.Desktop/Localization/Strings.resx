@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="AppName" xml:space="preserve"><value>ITBS – Gestion des Inscriptions et des Formations</value></data>
+  <data name="AppShortName" xml:space="preserve"><value>ITBS</value></data>
+  <data name="AppTagline" xml:space="preserve"><value>Inscriptions, pièces justificatives et formations, en un seul espace.</value></data>
+  <data name="Menu_Dashboard" xml:space="preserve"><value>Tableau de bord</value></data>
+  <data name="Menu_MyApplication" xml:space="preserve"><value>Mon dossier</value></data>
+  <data name="Menu_Tracking" xml:space="preserve"><value>Suivi du dossier</value></data>
+  <data name="Menu_Calendar" xml:space="preserve"><value>Calendrier</value></data>
+  <data name="Menu_MyCalendar" xml:space="preserve"><value>Mon calendrier</value></data>
+  <data name="Menu_Notifications" xml:space="preserve"><value>Notifications</value></data>
+  <data name="Menu_Profile" xml:space="preserve"><value>Mon profil</value></data>
+  <data name="Menu_MyRequests" xml:space="preserve"><value>Mes demandes</value></data>
+  <data name="Menu_NewRequest" xml:space="preserve"><value>Nouvelle demande</value></data>
+  <data name="Menu_Applications" xml:space="preserve"><value>Dossiers d'inscription</value></data>
+  <data name="Menu_TrainingRequests" xml:space="preserve"><value>Demandes de formation</value></data>
+  <data name="Menu_Sessions" xml:space="preserve"><value>Séances planifiées</value></data>
+  <data name="Menu_Classrooms" xml:space="preserve"><value>Salles</value></data>
+  <data name="Menu_Settings" xml:space="preserve"><value>Paramétrage</value></data>
+  <data name="Menu_Users" xml:space="preserve"><value>Utilisateurs</value></data>
+  <data name="Common_Logout" xml:space="preserve"><value>Se déconnecter</value></data>
+  <data name="Common_Retry" xml:space="preserve"><value>Réessayer</value></data>
+  <data name="Common_Loading" xml:space="preserve"><value>Chargement…</value></data>
+  <data name="Common_Empty" xml:space="preserve"><value>Aucun élément à afficher.</value></data>
+  <data name="Common_Back" xml:space="preserve"><value>Retour</value></data>
+  <data name="Login_Title" xml:space="preserve"><value>Connexion</value></data>
+  <data name="Login_Subtitle" xml:space="preserve"><value>Accédez à votre espace avec votre e-mail ou votre numéro CIN.</value></data>
+</root>

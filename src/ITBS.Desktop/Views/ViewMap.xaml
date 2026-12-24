@@ -1,0 +1,41 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:ITBS.Desktop.ViewModels"
+                    xmlns:vms="clr-namespace:ITBS.Desktop.ViewModels.Student"
+                    xmlns:vmt="clr-namespace:ITBS.Desktop.ViewModels.Teacher"
+                    xmlns:vma="clr-namespace:ITBS.Desktop.ViewModels.Admin"
+                    xmlns:vmc="clr-namespace:ITBS.Desktop.ViewModels.Common"
+                    xmlns:v="clr-namespace:ITBS.Desktop.Views"
+                    xmlns:vs="clr-namespace:ITBS.Desktop.Views.Student"
+                    xmlns:vt="clr-namespace:ITBS.Desktop.Views.Teacher"
+                    xmlns:va="clr-namespace:ITBS.Desktop.Views.Admin"
+                    xmlns:vc="clr-namespace:ITBS.Desktop.Views.Common">
+    <!-- Association implicite vue-modèle → vue (MVVM : aucune logique métier dans les vues). -->
+    <DataTemplate DataType="{x:Type vm:AuthViewModel}"><v:AuthView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ShellViewModel}"><v:ShellView/></DataTemplate>
+
+    <!-- Étudiant -->
+    <DataTemplate DataType="{x:Type vms:StudentDashboardViewModel}"><vs:StudentDashboardView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vms:ApplicationWizardViewModel}"><vs:ApplicationWizardView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vms:ApplicationTrackingViewModel}"><vs:ApplicationTrackingView/></DataTemplate>
+
+    <!-- Enseignant -->
+    <DataTemplate DataType="{x:Type vmt:TeacherDashboardViewModel}"><vt:TeacherDashboardView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vmt:MyRequestsViewModel}"><vt:MyRequestsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vmt:RequestEditorViewModel}"><vt:RequestEditorView/></DataTemplate>
+
+    <!-- Administration -->
+    <DataTemplate DataType="{x:Type vma:AdminDashboardViewModel}"><va:AdminDashboardView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vma:ApplicationsViewModel}"><va:ApplicationsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vma:ApplicationReviewViewModel}"><va:ApplicationReviewView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vma:TrainingRequestsAdminViewModel}"><va:TrainingRequestsAdminView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vma:SessionsViewModel}"><va:SessionsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vma:ClassroomsViewModel}"><va:ClassroomsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vma:SettingsViewModel}"><va:SettingsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vma:UsersViewModel}"><va:UsersView/></DataTemplate>
+
+    <!-- Commun -->
+    <DataTemplate DataType="{x:Type vmc:CalendarViewModel}"><vc:CalendarView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vmc:NotificationsViewModel}"><vc:NotificationsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vmc:ProfileViewModel}"><vc:ProfileView/></DataTemplate>
+</ResourceDictionary>
